@@ -1,0 +1,14 @@
+name = "learn-000014-standards"
+defaultTargets = ["Main", "Demo"]
+leanOptions = {autoImplicit = false}
+
+[[require]]
+name = "standards"
+path = "../../notes/000014-standards/lean"
+
+[[lean_lib]]
+name = "Main"
+
+[[lean_lib]]
+name = "Demo"
+globs = ["Demo", "Demo.+"]
