@@ -6,11 +6,11 @@ clause	kind	leanNames	departure
 4.2	defined	Gmt0004.Tj	T_j 分段常量（0..15 / 16..63）
 4.3	defined	Gmt0004.ff、Gmt0004.gg	FF_j / GG_j 布尔函数按两段定义转写
 4.4	defined	Gmt0004.P0、Gmt0004.P1	P0 = ⊕(<<<9, <<<17)；P1 = ⊕(<<<15, <<<23)
-5.2	defined	Gmt0004.pad	填充：比特 1 + k 个 0 + 64 位长度；字节层面 z = (55 − l/8) mod 64 个零字节，与 l+1+k ≡ 448 (mod 512) 等价；md 此节完整
+5.2	defined	Gmt0004.pad、Gmt0004.Lemmas.length_pad、Gmt0004.Lemmas.pad_length	填充：比特 1 + k 个 0 + 64 位长度；字节层面 z = (55 − l/8) mod 64 个零字节，与 l+1+k ≡ 448 (mod 512) 等价；departure（旧版 bug）：Nat 截断减法 `%` 在 l > 55 字节时错，改用 Standards.mod（Int mod）并由 pad_length 内核证明 64 ∣ (pad m).length
 5.3.1	defined	Gmt0004.compress	迭代过程：逐 512 位分组顺序压缩；md 此节完整（公式本体在 5.3.3）
 5.3.2(a)	defined	Gmt0004.blockWords	分组划 16 字，大端；md 附录 A W 表前 16 项佐证
-5.3.2(b)	defined	Gmt0004.expandW	departure（转录源）：源 md 第 6→7 页交界丢失 W_j 公式整行；按 md 附录 A 的 W 表（W16=9092e200 等 52 项）逐位还原，经 GB/T 32905 附录 A 与附录2 自检向量双 KAT 验证
-5.3.3	defined	Gmt0004.CF	departure（转录源）：SS1/SS2/TT1/TT2 与轮更新公式在源 md 同一页断点处丢失；按 md 附录 A 的 64 轮 A–H 中间值表逐位还原（"abc" 全部 64 轮一致）；GB/T 32905-2016 可交叉核对
+5.3.2(b)	defined	Gmt0004.schedule、Gmt0004.Lemmas.getElem_schedule、Gmt0004.Fast.schedule、Gmt0004.Fast.map_schedule	departure（转录源）：源 md 第 6→7 页交界丢失 W_j 公式整行；按 md 附录 A 的 W 表（W16=9092e200 等 52 项）逐位还原，经 GB/T 32905 附录 A 与附录2 自检向量双 KAT 验证；push 型 schedule 仿 Fips180，Fast 用 UInt32 孪生
+5.3.3	defined	Gmt0004.round、Gmt0004.rounds、Gmt0004.CFregs、Gmt0004.CF、Gmt0004.Fast.CF、Gmt0004.Fast.CF_eq	departure（转录源）：SS1/SS2/TT1/TT2 与轮更新公式在源 md 同一页断点处丢失；按 md 附录 A 的 64 轮 A–H 中间值表逐位还原（"abc" 全部 64 轮一致）；departure（旧版 bug）：CF 缺 `V ⊕ ABCDEFGH` 末轮异或反馈且返回裸元组，已改 Vector Word 8 + 异或反馈，Fast 孪生 @[csimp] 接回
 5.4	defined	Gmt0004.ofWordsBE、Gmt0004.sm3	输出 V⁽ⁿ⁾ 大端 32 字节
 A.1	proved	Gmt0004.Kernel.sm3_matches_A1	departure（转录源 OCR）：md A.1.5 杂凑值行第 3、6 字错（d112d4b1 应为 d1f2d46b；5ef217a2 应为 5cf2f7a2）；A.1 的填充表、W 表、W' 表、64 轮中间值表完整（j=52 行 "61felcab" 混入非十六进制字符，应读 61fe1cab）；内核定理以还原值验证
 A.2	proved	Gmt0004.Kernel.sm3_matches_A2	512 比特消息 "abcd"×16 双块迭代；md A.2.5 = debe9ff9…9c0c5732 与公开值一致，内核命中

@@ -2,7 +2,7 @@
 -- 运行：先 lake build，再 lake env lean Main.lean。
 
 import Gmt0003
-import Kernel
+import Gmt0003.Kernel
 
 open Gmt0003 Standards
 
@@ -25,3 +25,8 @@ open Gmt0003 Standards
 #check @Gmt0003.Kernel.kat_dec
 #check @Gmt0003.Kernel.kat_sig_A2
 #check @Gmt0003.Kernel.za_matches_A2
+-- 附录 A 子步骤锚点（[s]G、[t]P_A、[s]G+[t]P_A=[k]G、e′）
+#check @Gmt0003.Kernel.eA2_matches_A2
+#check @Gmt0003.Kernel.sG_matches_A2
+#check @Gmt0003.Kernel.tPA_matches_A2
+#check @Gmt0003.Kernel.add_matches_A2

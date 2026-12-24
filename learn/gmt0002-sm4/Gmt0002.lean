@@ -11,17 +11,16 @@ import Standards.Basic
 
 已记录的 3 处 departure（均为用附录 A 向量 + Python 参考实现验证过的结论）：
 1. §6.2 S 盒：源 md 文件两处 OCR 错——0x16 处 64（应为 04）、0x43 处 EC（应为 FC）。
-   本文件采用与 GB/T 32907 / sample-tools C 实现一致的值，Kernel.lean 以附录 A 全量验证。
+   本文件采用与 GB/T 32907 / sample-tools C 实现一致的值，Kernel 以附录 A 全量验证。
 2. §7.1 反序变换 R：原文 `(X36, X34, X35, X32)` 为笔误——32 轮迭代后只有 X32…X35，
    且附录 A 密文 68 1E DF 34 … 对应 `(X35, X34, X33, X32)`。
 3. §7.3(3) CK 公式：原文 `(4i+j)×7 mod 356` 为印刷错误；ck 是字节（Z₂⁸），
-   `mod 256` 才与文中给出的 32 个 CK 具体值逐项一致（`Kernel.ck_matches_text` 定理）。
+   `mod 256` 才与文中给出的 32 个 CK 具体值逐项一致（`Gmt0002.Kernel.ck_matches_text`）。
 
 记号映射（§3）：`⊕` = BitVec 异或 `^^^`；`<<<i` = 32 位循环左移 = `BitVec.rotateLeft x i`。
 
-与 000014 正库的风格差异（教学说明）：正库取表用 `Vector` + 范围证明（`bound` tactic），
-本工作区为初学可读，数组取元素用 `Array` + `[i]!`（无需范围证明，仍可计算、可 decide）。
-「改成带证明的 Vector 取表」留给 TODO 进阶练习。
+与 000014 正库一致：定长表与状态用 `Vector` + 下标证明（`bound` tactic / `Fin`），
+不用 `Array` 与 `[i]!`。
 -/
 
 namespace Gmt0002
@@ -33,7 +32,8 @@ abbrev Word := BitVec 32
 
 /-! §6.2(1)：S 盒，固定的 8 比特输入 8 比特输出置换（§2.6）。值取与
 GB/T 32907-2016 / sample-tools C 实现一致的表（源 md 有两处 OCR 错，见文件头 departure 1）。 -/
-def SBOX : Array Byte := #[
+set_option maxRecDepth 4096 in
+def SBOX : Vector Byte 256 := #v[
   0xd6,0x90,0xe9,0xfe,0xcc,0xe1,0x3d,0xb7,0x16,0xb6,0x14,0xc2,0x28,0xfb,0x2c,0x05,
   0x2b,0x67,0x9a,0x76,0x2a,0xbe,0x04,0xc3,0xaa,0x44,0x13,0x26,0x49,0x86,0x06,0x99,
   0x9c,0x42,0x50,0xf4,0x91,0xef,0x98,0x7a,0x33,0x54,0x0b,0x43,0xed,0xcf,0xac,0x62,
@@ -51,16 +51,19 @@ def SBOX : Array Byte := #[
   0x89,0x69,0x97,0x4a,0x0c,0x96,0x77,0x7e,0x65,0xb9,0xf1,0x09,0xc5,0x6e,0xc6,0x84,
   0x18,0xf0,0x7d,0xec,0x3a,0xdc,0x4d,0x20,0x79,0xee,0x5f,0x3e,0xd7,0xcb,0x39,0x48]
 
+/-- §6.2(1)：S 盒查表，用 `Byte.toFin` 自带范围证明，不依赖 `[i]!`。 -/
+def sbox (b : Byte) : Byte := SBOX[b.toFin]
+
 /-- 原文注（§6.2 末）：`Sbox(EF) = 84`，表中第 E 行第 F 列。 -/
-example : SBOX[0xef]! = 0x84 := by decide
+theorem sbox_ef : sbox 0xef = 0x84 := by decide +kernel
 
 /-- §6.2(1)：非线性变换 τ，由 4 个并行的 S 盒构成：
     `(b0,b1,b2,b3) = τ(A) = (Sbox(a0), Sbox(a1), Sbox(a2), Sbox(a3))`。 -/
 def tau (a : Word) : Word :=
-  ((SBOX[a.extractLsb 31 24].toNat : Word) <<< 24) ^^^
-  ((SBOX[a.extractLsb 23 16].toNat : Word) <<< 16) ^^^
-  ((SBOX[a.extractLsb 15  8].toNat : Word) <<<  8) ^^^
-  ((SBOX[a.extractLsb  7  0].toNat : Word))
+  BitVec.zeroExtend 32 (sbox (a.extractLsb 31 24)) <<< 24 ^^^
+  BitVec.zeroExtend 32 (sbox (a.extractLsb 23 16)) <<< 16 ^^^
+  BitVec.zeroExtend 32 (sbox (a.extractLsb 15  8)) <<<  8 ^^^
+  BitVec.zeroExtend 32 (sbox (a.extractLsb  7  0))
 
 /-- §3 符号 `<<<i`：32 位循环左移 i 位。 -/
 def rotl (x : Word) (i : Nat) : Word := BitVec.rotateLeft x i
@@ -84,7 +87,7 @@ def T' (a : Word) : Word := linL' (tau a)
 def F (x0 x1 x2 x3 rk : Word) : Word := x0 ^^^ T (x1 ^^^ x2 ^^^ x3 ^^^ rk)
 
 /-! §5：系统参数 FK（§7.3(2) 给出取值）。 -/
-def FK : Array Word := #[0xA3B1BAC6, 0x56AA3350, 0x677D9197, 0xB27022DC]
+def FK : Vector Word 4 := #v[0xA3B1BAC6, 0x56AA3350, 0x677D9197, 0xB27022DC]
 
 /-- §7.3(3)：CK 单字生成：第 j 字节 `ck_{i,j} = (4i+j)×7 mod 256`。
     departure 3：原文印作 `mod 356`；ck 是字节（Z₂⁸），mod 256 与文中给出的
@@ -96,52 +99,63 @@ def ckWord (i : Nat) : Word :=
   ((((4 * i + 3) * 7) % 256 : Nat) : Word)
 
 /-- §7.3(3)：固定参数 CK（32 个字，按公式生成）。 -/
-def CK : Array Word := ((List.range 32).map ckWord).toArray
+def CK : Vector Word 32 := .ofFn fun i => ckWord i.val
+
+/-- 密钥扩展的递归主体：返回逆序累积的轮密钥列表，长度 = `acc.length + r`。 -/
+def keyExpansion.go : Nat → Word × Word × Word × Word → List Word → List Word
+  | 0, _, acc => acc.reverse
+  | r + 1, (k0, k1, k2, k3), acc =>
+      let rk := k0 ^^^ T' (k1 ^^^ k2 ^^^ k3 ^^^ CK[31 - r]'(by omega))
+      keyExpansion.go r (k1, k2, k3, rk) (rk :: acc)
+
+theorem keyExpansion.go_length (r : Nat) (s : Word × Word × Word × Word) (acc : List Word) :
+    (keyExpansion.go r s acc).length = acc.length + r := by
+  induction r generalizing s acc with
+  | zero => simp [keyExpansion.go]
+  | succ r ih => simp [keyExpansion.go, ih, Nat.add_assoc, Nat.add_comm]
 
 /-- §7.3：密钥扩展算法。
     `(K0,K1,K2,K3) = (MK0⊕FK0, MK1⊕FK1, MK2⊕FK2, MK3⊕FK3)`；
     `rk_i = K_{i+4} = K_i ⊕ T'(K_{i+1} ⊕ K_{i+2} ⊕ K_{i+3} ⊕ CK_i)`，i = 0,…,31。
     返回按 0…31 排列的 32 个轮密钥。 -/
-def keyExpansion (mk : Vector Word 4) : Array Word :=
-  go 32 (mk[0]'(by omega) ^^^ FK[0]!, mk[1]'(by omega) ^^^ FK[1]!,
-          mk[2]'(by omega) ^^^ FK[2]!, mk[3]'(by omega) ^^^ FK[3]!) #[]
-where
-  go : Nat → Word × Word × Word × Word → Array Word → Array Word
-    | 0, _, acc => acc
-    | r+1, (k0, k1, k2, k3), acc =>
-      let rk := k0 ^^^ T' (k1 ^^^ k2 ^^^ k3 ^^^ CK[32 - (r+1)]!)
-      go r (k1, k2, k3, rk) (acc.push rk)
+def keyExpansion (mk : Vector Word 4) : Vector Word 32 :=
+  ⟨(keyExpansion.go 32
+    (mk[0] ^^^ FK[0], mk[1] ^^^ FK[1], mk[2] ^^^ FK[2], mk[3] ^^^ FK[3]) []).toArray,
+    by simp [keyExpansion.go_length]⟩
 
-/-- §7.1(1)：32 次迭代 `X_{i+4} = F(X_i, X_{i+1}, X_{i+2}, X_{i+3}, rk_i)`；
-    §7.1(2)：反序变换 R。departure 2：原文 `(X36, X34, X35, X32)` 为笔误，
+/-- §7.1(1)：32 次迭代 `X_{i+4} = F(X_i, X_{i+1}, X_{i+2}, X_{i+3}, rk_i)`。 -/
+def rounds (rk : Vector Word 32) : Nat → Word × Word × Word × Word → Word × Word × Word × Word
+  | 0, s => s
+  | r + 1, (x0, x1, x2, x3) =>
+      rounds rk r (x1, x2, x3, F x0 x1 x2 x3 (rk[31 - r]'(by omega)))
+
+/-- §7.1(2)：反序变换 R。departure 2：原文 `(X36, X34, X35, X32)` 为笔误，
     按附录 A 密文解读为 `(X35, X34, X33, X32)`（即迭代后四字倒序）。 -/
-def encryptAux (rk : Array Word) (pt : Vector Word 4) : Vector Word 4 :=
-  let (y0, y1, y2, y3) := go 32
-    (pt[0]'(by omega), pt[1]'(by omega), pt[2]'(by omega), pt[3]'(by omega))
-  ⟨#[y3, y2, y1, y0], rfl⟩
-where
-  go : Nat → Word × Word × Word × Word → Word × Word × Word × Word
-    | 0, s => s
-    | r+1, (x0, x1, x2, x3) =>
-      let x4 := F x0 x1 x2 x3 rk[32 - (r+1)]!
-      go r (x1, x2, x3, x4)
+def encryptAux (rk : Vector Word 32) (pt : Vector Word 4) : Vector Word 4 :=
+  let (y0, y1, y2, y3) := rounds rk 32
+    (pt[0], pt[1], pt[2], pt[3])
+  #v[y3, y2, y1, y0]
 
 /-- §7.1：加密算法（32 轮迭代 + 反序）。 -/
 def encrypt (mk pt : Vector Word 4) : Vector Word 4 :=
   encryptAux (keyExpansion mk) pt
 
+/-- 轮密钥逆序。 -/
+def reverseRK (rk : Vector Word 32) : Vector Word 32 :=
+  .ofFn fun i => rk[31 - i.val]'(by omega)
+
 /-- §7.2：解密算法——结构与加密相同，轮密钥改用逆序 `(rk31, …, rk0)`。 -/
 def decrypt (mk ct : Vector Word 4) : Vector Word 4 :=
-  encryptAux (keyExpansion mk).reverse ct
+  encryptAux (reverseRK (keyExpansion mk)) ct
 
 /-- §4/§7：16 字节分组 ↔ 4 个字。字节序按附录 A 示例解释为大端
     （departure：正文未明说字节与字的排列，A.1 明文 01 23 45 67 → X0=0x01234567）。 -/
 def toWords (bs : Vector Byte 16) : Vector Word 4 :=
   .ofFn fun i =>
-    (((bs[4*i.val]'(by have := i.isLt; omega)).toNat : Word) <<< 24) ^^^
-    (((bs[4*i.val+1]'(by have := i.isLt; omega)).toNat : Word) <<< 16) ^^^
-    (((bs[4*i.val+2]'(by have := i.isLt; omega)).toNat : Word) <<< 8) ^^^
-    (((bs[4*i.val+3]'(by have := i.isLt; omega)).toNat : Word))
+    (((bs[4 * i.val]'(by have := i.isLt; omega)).toNat : Word) <<< 24) ^^^
+    (((bs[4 * i.val + 1]'(by have := i.isLt; omega)).toNat : Word) <<< 16) ^^^
+    (((bs[4 * i.val + 2]'(by have := i.isLt; omega)).toNat : Word) <<< 8) ^^^
+    (((bs[4 * i.val + 3]'(by have := i.isLt; omega)).toNat : Word))
 
 /-- 字 → 16 字节（大端，`toWords` 的逆）。 -/
 def ofWords (ws : Vector Word 4) : Vector Byte 16 :=

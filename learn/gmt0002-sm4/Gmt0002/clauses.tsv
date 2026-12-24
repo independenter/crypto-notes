@@ -10,11 +10,11 @@ clause	kind	leanNames	departure
 5	defined	Gmt0002.FK、Gmt0002.keyExpansion	MK/rk/FK/CK 的表示：字用 BitVec 32
 6.1	defined	Gmt0002.F	轮函数 F 按原文公式逐项转写
 6.2(1)	defined	Gmt0002.SBOX、Gmt0002.tau	departure（转录源）：本仓库 GM-Standards 的 md 源文件 S 盒表有两处 OCR 错——0x16 行 1 列 64（应为 04，见原文注 Sbox(16) 类推与 GB/T 32907-2016）、0x43 行 4 列 EC（应为 FC）；用 md 表算 A.1 得 1FC1042F…（不符），改用正确表后 A.1 全量命中；正文注 Sbox(EF)=84 由 Gmt0002.Kernel 的 example 验证
-6.2(2)	defined	Gmt0002.linL、Gmt0002.T	L 按 2/10/18/24 位循环左移转写；T = L ∘ τ
+6.2(2)	defined	Gmt0002.linL、Gmt0002.T、Gmt0002.Lemmas.linL_xor、Gmt0002.Fast.T_eq	L 按 2/10/18/24 位循环左移转写；T = L ∘ τ；Fast 用 4 张 256 项 T 表并 @[csimp] 接回
 7.1	defined	Gmt0002.encryptAux、Gmt0002.encrypt	departure（原文笔误）：反序变换 R 原文印作 (Y0,Y1,Y2,Y3)=(X36,X34,X35,X32)，但 32 轮迭代后仅有 X32…X35，且附录 A 密文 68 1E DF 34… 对应 (X35,X34,X33,X32)，按此转写（GB/T 32907-2016 同）
 7.2	defined	Gmt0002.decrypt	解密 = 同结构迭代 + 逆序轮密钥；原文未写独立的解密反序，按与 §7.1 对称转写（迭代后同样反序），经 A.1 解密向量验证
-7.3(1)	defined	Gmt0002.linL'、Gmt0002.T'	L' 按 13/23 位循环左移转写
+7.3(1)	defined	Gmt0002.linL'、Gmt0002.T'、Gmt0002.Fast.T'_eq	L' 按 13/23 位循环左移转写；Fast 孪生同法 @[csimp] 接回
 7.3(2)	defined	Gmt0002.FK	FK 四个常量逐项照抄
 7.3(3)	defined	Gmt0002.ckWord、Gmt0002.CK	departure（原文印刷错误）：公式原文印作 ck_{i,j}=(4i+j)×7 mod 356，但 ck 是字节（Z₂⁸），mod 256 才与文中给出的 32 个 CK 具体值逐项一致（Gmt0002.Kernel.ck_matches_text）；GB/T 32907-2016 同作 mod 256
-A.1	proved	Gmt0002.Kernel.keyExpansion_matches_A1、encrypt_matches_A1、decrypt_matches_A1、sm4Encrypt_matches_A1	内核（decide +kernel）验证：32 个轮密钥、密文、解密回代、字节接口全部与原文一致
+A.1	proved	Gmt0002.Kernel.keyExpansion_matches_A1、encrypt_matches_A1、decrypt_matches_A1、ck_matches_text、sm4Encrypt_matches_A1、sm4_matches_KAT	内核（decide +kernel）验证：32 个轮密钥、密文、解密回代、CK 公式、字节接口与 KAT 全部与原文一致
 A.2	omitted	（不转写）	「固定密钥反复加密 1,000,000 次」的向量：decide 内核对百万次迭代代价过高，超出学习工作区需要；如需核对可在 Main.lean 里以 #eval 循环实现后人工比对 595298C7C6FD271F040 2F804C33D3F66（即 59 52 98 C7 C6 FD 27 1F 04 02 F8 04 C3 3D 3F 66）

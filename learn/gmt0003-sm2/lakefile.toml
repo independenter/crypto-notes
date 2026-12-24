@@ -8,10 +8,11 @@ path = "../../notes/000014-standards/lean"
 
 [[require]]
 name = "learn-gmt0004-sm3"
-path = "../../gmt0004-sm3"
+path = "../gmt0004-sm3"
 
 [[lean_lib]]
 name = "Gmt0003"
+globs = ["Gmt0003", "Gmt0003.+"]
 
 [[lean_lib]]
 name = "Main"

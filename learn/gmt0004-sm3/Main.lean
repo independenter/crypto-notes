@@ -1,14 +1,15 @@
 -- 学习实验：跑 GM/T 0004-2012 的向量，看 SM3 转写的实际输出。
 -- 运行：先 lake build，再 lake env lean Main.lean。
 
-import Gmt0004
-import Kernel
+import Gmt0004.Fast
+import Gmt0004.Kernel
 
 open Gmt0004 Standards
 
 /-- 字节格式化为两位大写十六进制。 -/
 def hexByte (b : Byte) : String :=
-  let s := String.fromChars ((b.toNat.toDigits 16).map Char.toUpper)
+  let digits := Nat.toDigits 16 b.toNat
+  let s := String.ofList (digits.map Char.toUpper)
   if s.length < 2 then "0" ++ s else s
 
 def bytesHex (bs : Vector Byte 32) : String :=
@@ -25,3 +26,6 @@ def bytesHex (bs : Vector Byte 32) : String :=
 #check @Gmt0004.Kernel.sm3_matches_A1
 #check @Gmt0004.Kernel.sm3_matches_KAT
 #check @Gmt0004.Kernel.sm3_matches_A2
+-- Fast 孪生的 @[csimp] 连接（编译后由 UInt32 版替换主定义）
+#check @Gmt0004.Fast.CF_eq
+#check @Gmt0004.Fast.compress_eq

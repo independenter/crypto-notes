@@ -48,6 +48,7 @@ def GX : Nat := 0x32C4AE2C1F1981195F9904466A39C9948FE30BBFF2660BE1715A4589334C74
 def GY : Nat := 0xBC3736A2F4F6779C59BDCEE36B692153D0A9877CC62A474002DF32E52139F0A0
 
 /-- Part 1：域 F_p = GF p（正库定义，含已证明的 Inv）。 -/
+instance : NeZero P := ⟨by decide⟩
 abbrev Fp := GF P
 
 /-- Part 1：曲线 y² = x³ + ax + b（a = p−3，b 如上）。 -/
@@ -64,7 +65,7 @@ def cofactorH : Nat := 1
 
 /-- 32 位大端字节串（Part 1 §4.2.5：整数 → 比特串）。 -/
 def natBE (n : Nat) : Bytes :=
-  (List.range 32).map fun i => ((((n >>> (8 * (31 - i))) % 256 : Nat) : Byte))
+  (List.range 32).map fun i => BitVec.ofNat 8 (n >>> (8 * (31 - i)))
 
 /-- 比特串 → 整数（Part 1 §4.2.4，大端）。 -/
 def bytesToNat (bs : Bytes) : Nat := bs.foldl (fun acc b => acc * 256 + b.toNat) 0
@@ -75,10 +76,10 @@ def bytesToNat (bs : Bytes) : Nat := bs.foldl (fun acc b => acc * 256 + b.toNat)
     本工作区仅实现 klen 为 8 的倍数的情形（两条 KAT 均如此）；非整字节留 TODO。 -/
 def kdf (z : Bytes) (klen : Nat) : Bytes :=
   let ct (i : Nat) : Bytes :=
-    [((((i >>> 24) % 256) : Nat) : Byte), ((((i >>> 16) % 256) : Nat) : Byte),
-     ((((i >>> 8) % 256) : Nat) : Byte), ((((i % 256)) : Nat) : Byte)]
+    [BitVec.ofNat 8 (i >>> 24), BitVec.ofNat 8 (i >>> 16),
+     BitVec.ofNat 8 (i >>> 8), BitVec.ofNat 8 i]
   let rounds := (klen + 255) / 256
-  ((List.range rounds).map (fun i => Gmt0004.sm3 (z ++ ct (i+1)))).flatten
+  ((List.range rounds).map (fun i => (Gmt0004.sm3 (z ++ ct (i + 1))).toList)).flatten
     |>.take (klen / 8)
 
 /-! ## GMT 0003.2 §7.1：签名验证（B5–B7；B3/B4 由向量的 e′ 覆盖）
@@ -101,9 +102,14 @@ def verify {p : Nat} [NeZero p] (W : Weierstrass (GF p)) (n : Nat)
 
 /-- 标准曲线上的验签入口。 -/
 def verifyStd (e r s : Nat) (PA : Option (Fp × Fp)) : Bool :=
-  verify curve N Gp Gp PA e r s
+  verify curve N Gp PA e r s
 
 /-! ## GMT 0003.4 §7.1：解密（B1–B7）。C = C1 ∥ C3 ∥ C2，C1 为 64 字节非压缩点。 -/
+
+/-- 曲线方程的 Bool 判定（Fp 上相等可判定，但 `Weierstrass.OnCurve` 的 Prop 形式
+    没有自动派生的 Decidable 实例；用 Bool 版本保持 `decide +kernel` 可计算）。 -/
+def onCurveBool (W : Weierstrass Fp) (P : Fp × Fp) : Bool :=
+  (P.2 ^ 2) == (P.1 ^ 3 + W.a * P.1 + W.b)
 
 /-- 解密：成功返回明文 M′，任何一步失败返回 none。 -/
 def decrypt (dB : Nat) (C : Bytes) : Option Bytes :=
@@ -111,7 +117,7 @@ def decrypt (dB : Nat) (C : Bytes) : Option Bytes :=
   let x := GF.ofNat P (bytesToNat (C.take 32))
   let y := GF.ofNat P (bytesToNat ((C.drop 32).take 32))
   let c1 : Option (Fp × Fp) := some (x, y)
-  if ¬ curve.OnCurve c1 then none else
+  if ! onCurveBool curve (x, y) then none else
   -- B2：S = [h]C1，h = 1，故 S = C1；仅需 C1 ≠ 无穷远点
   -- B3：[dB]C1 = (x₂, y₂)
   match curve.mul dB c1 with
@@ -125,7 +131,7 @@ def decrypt (dB : Nat) (C : Bytes) : Option Bytes :=
     if (t.all (fun b => b == 0x00)) then none else
     -- B5：M′ = C2 ⊕ t
     let c2 := (C.drop 96).take t.length
-    let m' := c2.zipWith (fun a b => (((a.toNat ^^^ b.toNat) : Nat) : Byte)) t
+    let m' := c2.zipWith (· ^^^ ·) t
     -- B6：u = Hash(x₂ ∥ M′ ∥ y₂)，检验 u = C3
     let c3 := (C.drop 64).take 32
     if (Gmt0004.sm3 (x2b ++ m' ++ y2b)).toList == c3 then

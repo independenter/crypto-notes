@@ -1,0 +1,13 @@
+{"version": "1.2.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"type": "path",
+   "scope": "",
+   "name": "standards",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../../notes/000014-standards/lean",
+   "configFile": "lakefile.toml"}],
+ "name": "«learn-gmt0002-sm4»",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

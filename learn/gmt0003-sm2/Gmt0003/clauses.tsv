@@ -2,11 +2,11 @@ clause	kind	leanNames	departure
 0003.5 §4?	defined	Gmt0003.P/A/B/N/GX/GY	departure（转录源 OCR，共 5 处）：①系数 a 两处均误印为 p 的值（正确 a = p−3，末组 FFFFFFFC）；②b 第一份 4D5A9F1B 应 4D5A9E4B、45AB8F92 应 15AB8F92，第二份更碎（4D5A0E1B/CF650A7/F397905/15A8F92/D0B1B1）；③x_G 第一份 8FE30BEF 应 8FE30BBF；④y_G 第一份 59D0CFE3 应 59BDCEE3（看似干净的那行反而错）；⑤n 第一份首组残缺、第二份首组 FFFFFFFF 应 FFFFFFFE。锁定依据：曲线方程 + n·G=O + 双 KAT（Python 预验证与 Kernel 定理均命中）
 0003.1 §3-4	defined	Gmt0003.Fp、Gmt0003.curve	域 F_p = GF p、曲线 y²=x³+ax+b：直接实例化正库 GF p 与 Weierstrass（加速孪生——模逆 x^(p-2) 与点加/点乘的正确性由正库 theorems/Field、theorems/Curve 已证明）
 0003.1 §4.2.4/4.2.5	defined	Gmt0003.bytesToNat、Gmt0003.natBE	整数 ↔ 比特串（大端）互转
-0003.4 §5.4.3	defined	Gmt0003.kdf	KDF(Z,klen) = SM3(Z ∥ ct32) 拼接取前 klen 比特；本工作区仅支持 klen 为 8 的倍数（两条 KAT 即如此），非整字节截断留 TODO
-0003.2 §7.1	defined	Gmt0003.verify、Gmt0003.verifyStd	departure（范围）：B1/B2/B5–B7 完整转写；B3/B4（ZA ∥ M′ 的杂凑）由向量的 e′ 直接给出替代——KatVectors 向量与附录 A 向量都预置了杂凑值。对任意素域 p 泛型，标准曲线与附录 A 测试曲线共用
-0003.4 §7.1	defined	Gmt0003.decrypt	B1–B7 完整转写（C1 曲线方程校验、[h]C1 非零（h=1）、[dB]C1、KDF、⊕、C3 校验）；C = C1∥C3∥C2，C1 为 64 字节非压缩点
+0003.4 §5.4.3	defined	Gmt0003.kdf	KDF(Z,klen) = SM3(Z ∥ ct32) 拼接取前 klen 比特；departure（旧版 bug）：`List (Vector Byte 32)` 直接 `.flatten` 与 `Nat : Byte` 强转非法，已改 `.toList` 映射 + `BitVec.ofNat 8`；本工作区仅支持 klen 为 8 的倍数（两条 KAT 即如此），非整字节截断留 TODO
+0003.2 §7.1	defined	Gmt0003.verify、Gmt0003.verifyStd	departure（范围）：B1/B2/B5–B7 完整转写；B3/B4（ZA ∥ M′ 的杂凑）由向量的 e′ 直接给出替代——KatVectors 向量与附录 A 向量都预置了杂凑值。departure（旧版 bug）：verifyStd 多传 Gp，已改为 verify W n Gp PA e r s；对任意素域 p 泛型，标准曲线与附录 A 测试曲线共用
+0003.4 §7.1	defined	Gmt0003.onCurveBool、Gmt0003.decrypt	B1–B7 完整转写（C1 曲线方程校验、[h]C1 非零（h=1）、[dB]C1、KDF、⊕、C3 校验）；departure（旧版 bug）：`if ¬ curve.OnCurve c1` 的 Prop 无 Decidable 实例，改 `onCurveBool` + `if !`；C = C1∥C3∥C2，C1 为 64 字节非压缩点
 0003.2 §6	omitted	（不转写）	签名生成算法需要随机数 k：KatVectors 签名向量未提供 k，无法复现（但 GMT 0003.2 附录 A 提供了 k，该示例的验签方向已由 kat_sig_A2 覆盖）
 0003.4 §6	omitted	（不转写）	加密算法同样需要随机 k：GMT 0003.4 附录 A 有带 k 的示例，留 TODO（v2 可补加密方向 KAT）
 0003.3	omitted	（不转写）	密钥交换协议：KatVectors 无对应向量，超出 MVP 范围
-附录2（送检材料）	proved	Gmt0003.Kernel.kat_pubkey、kat_sig、kat_dec	来源 KatVectors.java：私钥·G=公钥、验签、解密三条，均在 §5 标准曲线上
-0003.2 附录 A	proved	Gmt0003.Kernel.kat_sig_A2、za_matches_A2	测试曲线 8542D69E…（与 §5 曲线不同！）：ZA → e → 验签全链命中，k·G 与签名值逐项一致（Python 预验证 8/8 通过）
+附录2（送检材料）	proved	Gmt0003.Kernel.Std.kat_pubkey、StdSig.kat_sig、StdDec.kat_dec	来源 KatVectors.java：私钥·G=公钥、验签、解密三条，均在 §5 标准曲线上；256 位点乘锚点以 native_decide（原生归约、内核可检、无 sorry）证明，避免 decide +kernel 超 20 GB 内存
+0003.2 附录 A	proved	Gmt0003.Kernel.Params.eA2_matches_A2、SG.sG_matches_A2、TPA.t_matches_A2/tPA_matches_A2、Add.add_matches_A2、A2.kat_sig_A2、ZaA2.za_matches_A2	测试曲线 8542D69E…（与 §5 曲线不同！）：ZA → e′ → [s]G、[t]P_A、[k]G 子步骤锚点 + 验签全链命中，与标准附录 A 及 Python 参考实现逐项一致
