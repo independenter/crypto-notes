@@ -1,0 +1,14 @@
+name = "learn-gmt0002-sm4"
+defaultTargets = ["Main", "Gmt0002"]
+leanOptions = {autoImplicit = false}
+
+[[require]]
+name = "standards"
+path = "../../notes/000014-standards/lean"
+
+[[lean_lib]]
+name = "Gmt0002"
+globs = ["Gmt0002", "Gmt0002.+"]
+
+[[lean_lib]]
+name = "Main"

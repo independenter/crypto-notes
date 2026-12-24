@@ -1,0 +1,884 @@
+{
+ "categories": [
+  {
+   "name": "000014 结构与证据",
+   "terms": [
+    {
+     "en": "note",
+     "zh": "笔记",
+     "note": "仓库里 222 篇编号的研究草稿，每篇一个目录 NNNNNN-slug"
+    },
+    {
+     "en": "clause",
+     "zh": "条款",
+     "note": "标准文本（如 FIPS 202 §6.1）里的编号段落，是逐条对照的单位"
+    },
+    {
+     "en": "clause table",
+     "zh": "条款表",
+     "note": "即 clauses.tsv，四列 clause / kind / leanNames / departure，逐条标注 Lean 定义与原文的对应"
+    },
+    {
+     "en": "departure",
+     "zh": "偏离",
+     "note": "Lean 定义与标准原文字句的差异，写在条款表的 departure 列"
+    },
+    {
+     "en": "defined",
+     "zh": "已定义",
+     "note": "条款表 kind 之一：原文条款有对应的 Lean 定义"
+    },
+    {
+     "en": "proved",
+     "zh": "已证明",
+     "note": "kind 之一：文本断言的事实附有定理证明"
+    },
+    {
+     "en": "guidance",
+     "zh": "指导性条款",
+     "note": "kind 之一：纯文字建议，没有可计算的内容，无对应定义"
+    },
+    {
+     "en": "elsewhere",
+     "zh": "由别处覆盖",
+     "note": "kind 之一：该内容由其他条款、文档或向量文件覆盖"
+    },
+    {
+     "en": "omitted",
+     "zh": "省略",
+     "note": "kind 之一：没有转写，行内说明原因"
+    },
+    {
+     "en": "evidence grade",
+     "zh": "证据分级",
+     "note": "A/B/C/D 四级：A 有等价证明+公开向量+外部实现，D 仅有文档自身构造"
+    },
+    {
+     "en": "test vector",
+     "zh": "测试向量",
+     "note": "公开的「输入 → 期望输出」数据对，用于验证实现"
+    },
+    {
+     "en": "mutation testing",
+     "zh": "变异测试",
+     "note": "故意给代码注入小改动（变异体），看测试能否发现；没发现的叫幸存变异"
+    },
+    {
+     "en": "survivor",
+     "zh": "幸存变异（体）",
+     "note": "变异测试中未被任何检查抓住的改动，需要书面说明原因（survivors.tsv）"
+    },
+    {
+     "en": "second transcription",
+     "zh": "第二份转写",
+     "note": "同一标准独立翻译两遍，证明二者等价，用于抓笔误和漏步"
+    },
+    {
+     "en": "fast twin",
+     "zh": "加速孪生",
+     "note": "Fast.lean 里的快速实现，用 @[csimp] 等式定理证明与参考定义等价"
+    },
+    {
+     "en": "reference implementation",
+     "zh": "参考实现",
+     "note": "逐条照抄标准的小步骤定义，慢但忠实，条款表以它为准"
+    },
+    {
+     "en": "equivalence proof",
+     "zh": "等价性证明",
+     "note": "证明两份定义（或与外部规格）在共同输入上结果相同"
+    },
+    {
+     "en": "kernel evaluation",
+     "zh": "内核求值",
+     "note": "用 decide +kernel 让 Lean 内核直接归约验证一个具体值（Kernel.lean）"
+    },
+    {
+     "en": "soundness",
+     "zh": "可信度 / 健全性",
+     "note": "SOUNDNESS.md 讨论：各种证据各自信任什么、还可能漏掉什么"
+    },
+    {
+     "en": "constant time",
+     "zh": "恒定时间",
+     "note": "运行时间不依赖秘密值；本仓库实验代码未做到，不可用于生产"
+    }
+   ]
+  },
+  {
+   "name": "Lean 记号与证明",
+   "terms": [
+    {
+     "en": "def",
+     "zh": "定义",
+     "note": "def f : A → B := ... 声明一个可计算的函数或值"
+    },
+    {
+     "en": "theorem",
+     "zh": "定理",
+     "note": "需要给出证明的命题陈述"
+    },
+    {
+     "en": "Prop",
+     "zh": "命题（类型）",
+     "note": "命题的类型；def Correct ... : Prop 是「要证明的目标」而非程序"
+    },
+    {
+     "en": "#eval",
+     "zh": "求值命令",
+     "note": "编译成代码后运行并打印值；@[csimp] 的替换对它生效"
+    },
+    {
+     "en": "#check",
+     "zh": "查类型命令",
+     "note": "只打印表达式的类型，不求值"
+    },
+    {
+     "en": "#print",
+     "zh": "查定义体命令",
+     "note": "打印一个定义的具体内容"
+    },
+    {
+     "en": "#reduce",
+     "zh": "内核归约命令",
+     "note": "由内核按定义直接归约，不走编译器，csimp 不生效"
+    },
+    {
+     "en": "import",
+     "zh": "导入模块",
+     "note": "加载模块及传递依赖；必须写在文件最前面"
+    },
+    {
+     "en": "open",
+     "zh": "打开命名空间",
+     "note": "只省略名字前缀，不加载代码；没有 import 就 open 会报错"
+    },
+    {
+     "en": "namespace",
+     "zh": "命名空间",
+     "note": "名字的分组前缀，如 Standards.Fips202.SHA3_256"
+    },
+    {
+     "en": "implicit argument",
+     "zh": "隐式参数",
+     "note": "自动推导的参数；autoImplicit = false 防止漏写 open 时类型被静默当成隐式参数"
+    },
+    {
+     "en": "Bits / Byte / Bytes",
+     "zh": "比特串 / 字节 / 字节串",
+     "note": "Basic.lean 的记号：Bits = List Bool，Byte = BitVec 8，Bytes = List Byte"
+    },
+    {
+     "en": "Vector",
+     "zh": "定长数组",
+     "note": "Vector Bool 256 是长度为 256 的数组，长度由类型携带（区别于 List）"
+    },
+    {
+     "en": "bound",
+     "zh": "解约束 tactic",
+     "note": "自动解下标 / 长度约束的证明策略"
+    },
+    {
+     "en": "IfEnds",
+     "zh": "IfEnds（= Option）",
+     "note": "循环返回类型：none 表示永不终止，some none 表示拒绝，两者刻意区分"
+    },
+    {
+     "en": "partial_fixpoint",
+     "zh": "最小不动点",
+     "note": "循环不设上界时取方程的最小解来定义递归"
+    },
+    {
+     "en": "induction",
+     "zh": "归纳法",
+     "note": "cons 分支自动引入归纳假设 ih：命题对表尾已成立"
+    },
+    {
+     "en": "funext",
+     "zh": "函数外延",
+     "note": "要证 f = g，只需证对任意输入 x 有 f x = g x"
+    },
+    {
+     "en": "simp",
+     "zh": "化简 tactic",
+     "note": "反复用等式规则重写子表达式；方括号里给定义名和定理"
+    },
+    {
+     "en": "rfl",
+     "zh": "自反性",
+     "note": "两边归约后是同一个东西，直接得证"
+    },
+    {
+     "en": "csimp",
+     "zh": "编译期替换规则",
+     "note": "@[csimp] 只能附在等式定理上，让编译后的代码自动改调快速实现"
+    },
+    {
+     "en": "tactic",
+     "zh": "证明策略",
+     "note": "by 块里逐步构造证明的命令，如 simp / induction / cases"
+    },
+    {
+     "en": "goal",
+     "zh": "证明目标",
+     "note": "当前待证的命题；tactic 把目标改写或拆分直到闭合"
+    }
+   ]
+  },
+  {
+   "name": "密码学通用",
+   "terms": [
+    {
+     "en": "digest",
+     "zh": "摘要",
+     "note": "哈希函数的输出，如 SHA3-256 输出 256 比特摘要"
+    },
+    {
+     "en": "padding",
+     "zh": "填充",
+     "note": "把消息补到分组长度的整数倍，如 pad10s1：补 1 + 若干 0 + 1"
+    },
+    {
+     "en": "sponge",
+     "zh": "海绵结构",
+     "note": "Keccak/SHA-3 的构造：吸收（absorb）+ 挤出（squeeze）"
+    },
+    {
+     "en": "permutation",
+     "zh": "置换",
+     "note": "KECCAK-p[1600, 24]：对 1600 位状态的 24 轮可逆重排"
+    },
+    {
+     "en": "XOF",
+     "zh": "可扩展输出函数",
+     "note": "eXtendable-Output Function，如 SHAKE128/256，输出长度任意"
+    },
+    {
+     "en": "rate / capacity",
+     "zh": "速率 / 容量",
+     "note": "海绵参数 r 与 c，r = 1600 − c；c 越大越安全"
+    },
+    {
+     "en": "domain separation",
+     "zh": "域分隔",
+     "note": "给不同用途的输入加不同后缀，如 SHA3-256 在消息后加 [0, 1]"
+    },
+    {
+     "en": "bit ordering",
+     "zh": "位序",
+     "note": "MSB（高位优先）vs LSB（低位优先）；FIPS 202 在比特串上定义，必须显式写明字节↔比特顺序"
+    },
+    {
+     "en": "round function",
+     "zh": "轮函数",
+     "note": "分组密码/置换每轮的变换，如 Keccak 的 θ ρ π χ ι"
+    },
+    {
+     "en": "group law",
+     "zh": "群律",
+     "note": "椭圆曲线上点的加法规则"
+    },
+    {
+     "en": "cofactor",
+     "zh": "余因子",
+     "note": "曲线阶数与子群阶之比，如 h = 1 表示无小阶子群问题"
+    },
+    {
+     "en": "signature verification",
+     "zh": "签名验证",
+     "note": "用公钥检查签名是否有效；ECDSA 与 SM2 的验证方程不同"
+    },
+    {
+     "en": "deterministic nonce",
+     "zh": "确定性随机数 k",
+     "note": "RFC 6979：由私钥和消息推导签名用的 k，避免随机数缺陷"
+    },
+    {
+     "en": "key generation",
+     "zh": "密钥生成",
+     "note": "生成公私钥对的过程，含候选值筛选与公钥检查"
+    }
+   ]
+  },
+  {
+   "name": "哈希与认证",
+   "terms": [
+    {
+     "en": "hash function",
+     "zh": "哈希函数",
+     "note": "把任意长度输入压成固定长度输出的函数。000014 用共享模块 Basic 的 Hash 类型刻画其块大小（block size）、输出大小与输入上限，覆盖 FIPS 180 与 FIPS 202 两族。"
+    },
+    {
+     "en": "truncated",
+     "zh": "截断的",
+     "note": "只取输出前若干位。RFC 2202 与 RFC 4231 提供截断测试用例；FIPS 180-4 还有截断版 SHA-512/t，t 非 224、256 时只能由脚本换初始值自算（truncated）。"
+    },
+    {
+     "en": "initial value",
+     "zh": "初始值",
+     "note": "运算起步时的状态值。SHA-512/t 靠替换初始值得到不同截断版；SP 800-38F 的 OpenSSL 封装把初始值作为参数，故能封装任意首半块的串（initial value）。"
+    },
+    {
+     "en": "SHAKE",
+     "zh": "SHAKE（可扩展输出哈希）",
+     "note": "FIPS 202 定义的任意长度输出哈希。ACVP/CAVP 分别提供面向比特与面向字节的 SHAKE 向量；FIPS 203/204 经类型类接受 SHAKE，分析时可换成其他函数（SHAKE）。"
+    },
+    {
+     "en": "extendable-output function",
+     "zh": "扩展输出函数（XOF）",
+     "note": "简称 XOF：先吸收消息、再按需读出任意长度输出的哈希。SHAKE 属此类；000014 的 XOF 状态带 Absorb、Squeeze 两步，FIPS 203 的采样就靠它（extendable-output function）。"
+    },
+    {
+     "en": "capacity",
+     "zh": "容量",
+     "note": "海绵状态中不直接输出的部分，与速率合为状态宽度，决定安全上限。FIPS 202 向量覆盖标准不接纳的其他容量，文件中作复数 capacities（capacity）。"
+    },
+    {
+     "en": "absorb",
+     "zh": "吸收",
+     "note": "海绵的第一阶段：把消息分块混入状态。000014 示例中 XOF.Absorb 把 34 字节数组吸进 XOF，随后 Squeeze（挤出）每次读三字节当候选值（absorb）。"
+    },
+    {
+     "en": "round constant",
+     "zh": "轮常数",
+     "note": "每轮固定异或进状态的常数。XKCP 向量列出宽度 200 到 1600 的 KECCAK-f 每个轮常数；超出标准范围（负轮索引）的由本地脚本补算（round constant）。"
+    },
+    {
+     "en": "step mapping",
+     "zh": "步映射",
+     "note": "KECCAK-f 一轮内部的组成步骤（θ、ρ、π、χ、ι）。XKCP 向量对宽度 200 到 1600 给出每个步映射的中间值，供与 Lean 定义逐条对照（step mapping）。"
+    },
+    {
+     "en": "lanes",
+     "zh": "通道",
+     "note": "KECCAK 状态里按 5×5 排列的 64 位字。000014 的 Forms 模块把定义改写成实现常用的 lanes、words、bytes 等形态，便于与实现比对（lane）。"
+    },
+    {
+     "en": "HMAC",
+     "zh": "哈希消息认证码",
+     "note": "用密钥与固定填充包裹底层哈希得到的消息认证码（MAC）。000014 证明 FIPS 198-1 与 RFC 2104 的 HMAC 在字节串上相同；HKDF 定义在其上（HMAC）。"
+    },
+    {
+     "en": "KMAC",
+     "zh": "KMAC（基于 Keccak 的 MAC）",
+     "note": "SP 800-185 定义的带密钥 MAC，与 cSHAKE、TupleHash、ParallelHash 同列于 FIPS 202 之上的哈希派生函数族（KMAC）。"
+    },
+    {
+     "en": "SM3",
+     "zh": "SM3（国密哈希标准）",
+     "note": "中国的密码哈希标准，输出 256 位摘要。RFC 2104 向量表收录 Wycheproof 的 SM3 用例，把它当作 HMAC 的一种底层哈希来验证（SM3）。"
+    },
+    {
+     "en": "known-answer",
+     "zh": "已知答案",
+     "note": "对固定输入给定期望输出的测试（known-answer vectors），是 CAVP 向量的主体；与之并列的 Monte Carlo tests（蒙特卡洛测试）则反复迭代生成新向量（known-answer）。"
+    }
+   ]
+  },
+  {
+   "name": "对称密码与工作模式",
+   "terms": [
+    {
+     "en": "AES",
+     "zh": "高级加密标准",
+     "note": "FIPS 197 规定的分组密码：密钥 128/192/256 位，对应 10/12/14 轮。000014 证明 AES 的字节构成有限域，向量含任意密钥编排下的三种密码（AES）。"
+    },
+    {
+     "en": "key schedule",
+     "zh": "密钥编排",
+     "note": "由主密钥扩展出各轮子密钥的过程。FIPS 197 的 openssl 向量覆盖两种密钥编排（正向与等价逆向），并测任意编排下的三种密码（key schedule）。"
+    },
+    {
+     "en": "S-box",
+     "zh": "S 盒",
+     "note": "AES 唯一的非线性步骤：字节在 GF(2^8) 上先求逆（inversion）再做仿射映射（affine map）。000014 把这一表述当作定理用 Mathlib 证出（S-box）。"
+    },
+    {
+     "en": "ECB",
+     "zh": "电码本模式",
+     "note": "最简单的工作模式：各分组独立加密。FIPS 197 的 ACVP/CAVP 向量以 ECB 为主，含已知答案、多块与蒙特卡洛用例（ECB）。"
+    },
+    {
+     "en": "CBC",
+     "zh": "密码分组链接",
+     "note": "每块先与上一块密文异或再加密。SP 800-38B 的向量说明：随机用例的最后一块在 Python 中构造，各块用外部的 CBC 链接（CBC）。"
+    },
+    {
+     "en": "CFB",
+     "zh": "密码反馈",
+     "note": "把前一截密文反馈回分组密码以产生密钥流的流式模式；与 OFB（输出反馈）、CTR 同列于 SP 800-38A 定义的五种模式之中（CFB）。"
+    },
+    {
+     "en": "CTR",
+     "zh": "计数器模式",
+     "note": "对逐个递增的计数器加密、再与明文异或的流式模式。HKDF 实例末端就是 8 位计数器；GCM 的加密原语 GCTR 亦基于此思路（CTR）。"
+    },
+    {
+     "en": "counter blocks",
+     "zh": "计数器块",
+     "note": "CTR/GCM 中逐个递增、加密后当密钥流用的分组。SP 800-38D 的随机向量切分由外部 AES 加密的计数器块流，另含计数器回绕（counter wrap）用例（counter block）。"
+    },
+    {
+     "en": "IV",
+     "zh": "初始向量",
+     "note": "令相同密钥与明文产生不同密文的公开初始值。GCM 的 IV 分固定与可变字段；HKDF 实例取空 IV；密钥包装把它当参数（IV）。"
+    },
+    {
+     "en": "GCM",
+     "zh": "GCM（伽罗瓦/计数器模式）",
+     "note": "SP 800-38D 的认证加密模式：计数器加密 GCTR 配 GHASH 认证，GMAC 是其只认证用法。解密遇错误标签即返回拒绝（GCM）。"
+    },
+    {
+     "en": "GHASH",
+     "zh": "GHASH（GCM 认证函数）",
+     "note": "GCM 在 GF(2^128) 上的乘法认证函数。RFC 8452 附录 A 给出其示例；POLYVAL 与 GHASH 可互相确定，这支撑着 AES-GCM-SIV（GHASH）。"
+    },
+    {
+     "en": "CCM",
+     "zh": "CCM（计数器 + CBC-MAC 模式）",
+     "note": "SP 800-38C 的认证加密模式。000014 的 CCM 定义接受空载荷（empty payload），与 NIST 向量一致，尽管标准步骤 1 按字面拒绝它（CCM）。"
+    },
+    {
+     "en": "XTS-AES",
+     "zh": "XTS-AES（可调工作模式）",
+     "note": "面向存储加密的模式，随数据单元位置而变。SP 800-38E 只转写其长度与顺序要求，向量把长度与 OpenSSL 接受的 XTS 范围比较（XTS-AES）。"
+    },
+    {
+     "en": "ciphertext stealing",
+     "zh": "密文窃取",
+     "note": "SP 800-38A 增补的技术：末组不满一块时交换并截取密文，使密文与明文等长而不需填充（ciphertext stealing）。"
+    },
+    {
+     "en": "CMAC",
+     "zh": "CMAC（基于分组密码的 MAC）",
+     "note": "SP 800-38B 的消息认证码，靠子密钥（subkey）驱动：RFC 4493 给出 AES-CMAC 的子密钥；向量还含 TDEA（三重 DES）的表（CMAC）。"
+    },
+    {
+     "en": "Authenticated encryption",
+     "zh": "认证加密",
+     "note": "同时保证机密性与完整性的加密，接口即 RFC 5116 的 AEAD。000014 证明 GCM、OCB、ChaCha20-Poly1305 等解密当且仅当输入正确时返回明文（Authenticated encryption）。"
+    },
+    {
+     "en": "associated data",
+     "zh": "关联数据",
+     "note": "只被认证、不被加密的数据，如包头。000014 的定理用密钥、nonce 与关联数据三者刻画认证加密：三者相同才可能解密成功（associated data）。"
+    },
+    {
+     "en": "nonce",
+     "zh": "一次性数",
+     "note": "只许用一次的数，防止同一密钥下重复加密。GCM 对 nonce 重复极敏感；等价性定理把 nonce 与关联数据列为输入条件（nonce）。"
+    },
+    {
+     "en": "tag",
+     "zh": "认证标签",
+     "note": "认证加密附在密文后的短校验值，解密时校验。000014 说 GCM 解密遇到错误标签（wrong tag）时返回 none 以示拒绝（tag）。"
+    }
+   ]
+  },
+  {
+   "name": "非对称与曲线",
+   "terms": [
+    {
+     "en": "ECDSA",
+     "zh": "ECDSA（椭圆曲线数字签名算法）",
+     "note": "椭圆曲线数字签名算法。FIPS 186-5、SEC 1 与 RFC 6979 三处定义，前两者验证一致，RFC 6979 给出确定性版本。"
+    },
+    {
+     "en": "deterministic ECDSA",
+     "zh": "确定性 ECDSA（RFC 6979）",
+     "note": "RFC 6979 的确定性 ECDSA：用 HMAC 从私钥和消息派生每次签名的 k，避免随机数缺陷泄露私钥；FIPS 186-5 在 RFC 6979 会换 k 的情形直接失败。"
+    },
+    {
+     "en": "EdDSA",
+     "zh": "EdDSA（Edwards 曲线数字签名算法）",
+     "note": "Edwards 曲线上的确定性数字签名算法，RFC 8032 定义 Ed25519 与 Ed448；nonce 由消息与私钥决定，不依赖随机数发生器。"
+    },
+    {
+     "en": "Ed25519",
+     "zh": "Ed25519",
+     "note": "RFC 8032 第 5 节定义的 EdDSA 具体实例。CCTV 向量收录其低阶点与非规范编码用例，erratum 7031 的十二个签名也在向量之列。"
+    },
+    {
+     "en": "X25519",
+     "zh": "X25519",
+     "note": "RFC 7748 在 Curve25519 上定义的 Diffie-Hellman 函数，用阶梯（ladder）做标量乘；定理证明其在曲线与扭曲线上都成立。X448 同理。"
+    },
+    {
+     "en": "RSA",
+     "zh": "RSA",
+     "note": "公钥加密与签名算法，由 FIPS 186-5 与 RFC 8017（PKCS #1）定义；密钥生成依赖素数生成，RFC 9474 另定义盲 RSA。"
+    },
+    {
+     "en": "PKCS #1",
+     "zh": "PKCS #1（RSA 加密签名标准）",
+     "note": "RFC 8017，RSA 加密与签名的封装标准：v1.5 的旧式填充与 v2.x 的 OAEP 并存；RSA Laboratories 提供历史测试向量。"
+    },
+    {
+     "en": "OAEP",
+     "zh": "OAEP（最优非对称加密填充）",
+     "note": "PKCS #1 v2 的 RSA 最优非对称加密填充；SP 800-56B 的 KTS-OAEP 密钥传输也用它，ACVP 向量附带其参数。"
+    },
+    {
+     "en": "domain parameters",
+     "zh": "域参数（domain parameters）",
+     "note": "完整描述曲线与基点的一组参数（域、系数、基点、阶、余因子等），SP 800-186 与 SEC 2 给出取值，证书里可用显式参数携带。"
+    },
+    {
+     "en": "Weierstrass curve",
+     "zh": "Weierstrass 曲线",
+     "note": "最常见的椭圆曲线形式（P-256 等属此类），SP 800-186 与 SEC 1 采用；库里 Curve 模块给出 Weierstrass、Montgomery、Edwards 三种群律。"
+    },
+    {
+     "en": "Montgomery curve",
+     "zh": "Montgomery 曲线",
+     "note": "Curve25519/X448 采用的曲线形式，便于阶梯式标量乘；RFC 7748 的乘法定理在曲线及其扭曲线（twist）上都成立。"
+    },
+    {
+     "en": "Edwards curve",
+     "zh": "Edwards 曲线",
+     "note": "RFC 8032 的签名与 FROST 采用的曲线形式；其点加公式对任何点都成立，无需像 Weierstrass 曲线那样特判无穷远点。"
+    },
+    {
+     "en": "point of low order",
+     "zh": "低阶点",
+     "note": "阶很小的点，会落入小子群破坏密钥协商。CCTV 的 Ed25519 向量专门收录低阶点，RFC 5480 拒绝含低阶点的公钥用例。"
+    },
+    {
+     "en": "partial validation",
+     "zh": "部分验证（partial/full validation）",
+     "note": "SP 800-56A 对收到公钥的校验分完整验证（full validation）与部分验证；在不容许部分验证的方案里必须做完整验证，以拒绝无效的点。"
+    },
+    {
+     "en": "ECDH",
+     "zh": "ECDH（椭圆曲线 Diffie-Hellman）",
+     "note": "SEC 1 定义的椭圆曲线 Diffie-Hellman 密钥协商；向量来自 ACVP 的 KAS-ECC、Wycheproof 与 BoringSSL 的带余因子用例。"
+    },
+    {
+     "en": "ECIES",
+     "zh": "ECIES（椭圆曲线集成加密方案）",
+     "note": "SEC 1 的椭圆曲线集成加密方案：ECDH 出共享秘密，再经 KDF 与对称加密组合；ECIES 的各选项由随机脚本组合原语生成向量。"
+    },
+    {
+     "en": "Diffie-Hellman",
+     "zh": "Diffie-Hellman（迪菲-赫尔曼）",
+     "note": "最早的公钥密钥协商。有限域版本由 SP 800-56A 与 RFC 3526/7919 规范，椭圆曲线版本即 ECDH 与 X25519/X448。"
+    },
+    {
+     "en": "MODP groups",
+     "zh": "MODP 群",
+     "note": "RFC 3526 给出的标准化模指数群参数，供 IKE 等使用；其模数是安全素数，可由 π、e 的公式推出。RFC 7919 的 FFDHE 群类似。"
+    },
+    {
+     "en": "Miller-Rabin",
+     "zh": "Miller-Rabin 素性检测",
+     "note": "FIPS 186-5 生成 RSA 素数时用的概率性素性检测；BoringSSL 与 Botan 向量核对其轮数，配套还有伪素数与雅可比符号用例。"
+    },
+    {
+     "en": "security strength",
+     "zh": "安全强度（security strength）",
+     "note": "以比特数表达的抵抗暴力搜索的强度；SP 800-56B 里 OpenSSL 的安全强度估计只在封顶（7680/15360 比特）或低精度处不予采纳。"
+    },
+    {
+     "en": "P-256",
+     "zh": "P-256（NIST 256 位曲线）",
+     "note": "最常用的 NIST 256 位素域曲线；RFC 6979 的向量里有一条消息，其 k 的首个候选在 P-256 上超出范围。"
+    }
+   ]
+  },
+  {
+   "name": "KDF 与随机数",
+   "terms": [
+    {
+     "en": "HKDF",
+     "zh": "HKDF（HMAC 密钥派生函数）",
+     "note": "RFC 5869 的 HMAC 密钥派生函数，分提取与扩展两阶段；库里定义在 RFC 2104 的 HMAC 之上，向量出自附录 A、Wycheproof 与 ACVP。"
+    },
+    {
+     "en": "HKDF-Expand",
+     "zh": "HKDF-Expand（扩展阶段）",
+     "note": "HKDF 的扩展阶段：由伪随机密钥与信息串产出任意长度输出，上限 255·HashLen；库中这一长度前提由调用者以证明提供。"
+    },
+    {
+     "en": "PRK",
+     "zh": "伪随机密钥（PRK）",
+     "note": "伪随机密钥，HKDF 提取阶段的输出；RFC 5869 规定 PRK 不得少于 HashLen 个八位组。"
+    },
+    {
+     "en": "key derivation",
+     "zh": "密钥派生",
+     "note": "从共享秘密或口令等输入派生密钥；SP 800-108 规范基于 PRF 的派生，SP 800-135 覆盖 IKE、TLS 1.2、SSH、SRTP 等协议的派生。"
+    },
+    {
+     "en": "PRF",
+     "zh": "PRF（伪随机函数）",
+     "note": "伪随机函数，密码学随机性的基本构件；SP 800-108 的三种 KDF 模式都建立在其上，TLS 与 IKE 的 PRF 也有专门向量。"
+    },
+    {
+     "en": "PBKDF",
+     "zh": "口令基密钥派生（PBKDF）",
+     "note": "口令基密钥派生函数（SP 800-132）：加盐并用大量迭代拉伸口令，抵抗暴力破解；最常用的实例即 PBKDF2。"
+    },
+    {
+     "en": "salt",
+     "zh": "盐值（salt）",
+     "note": "盐值：口令派生中加入的公开值，使相同口令派生出不同密钥；SP 800-132 与 Wycheproof 向量覆盖盐值的边界长度。"
+    },
+    {
+     "en": "two-step method",
+     "zh": "两步方法（SP 800-56C）",
+     "note": "SP 800-56C 在密钥协商中派生密钥的两步法：先用辅助函数（HMAC、AES-CMAC、KMAC 等）处理共享秘密，再接 HKDF 一类扩展。"
+    },
+    {
+     "en": "FixedInfo",
+     "zh": "FixedInfo（固定信息）",
+     "note": "SP 800-56 系列密钥协商中派生密钥的固定信息编码；ACVP 向量把密文或 nonce 放在一方标识符之后写入 FixedInfo。"
+    },
+    {
+     "en": "DRBG",
+     "zh": "DRBG（确定性随机比特生成器）",
+     "note": "确定性随机比特生成器，SP 800-90A 定义 Hash_DRBG、HMAC_DRBG、CTR_DRBG 三种机制；SP 800-90C 再用熵源与 DRBG 组成 RBG 构造。"
+    },
+    {
+     "en": "CTR_DRBG",
+     "zh": "CTR_DRBG",
+     "note": "基于分组密码计数器模式、可带派生函数的 DRBG 机制；BoringSSL 向量专门覆盖带派生函数的 CTR_DRBG，CAVP 另有带重播种的 HMAC_DRBG。"
+    },
+    {
+     "en": "entropy source",
+     "zh": "熵源（entropy source）",
+     "note": "SP 800-90B 的熵源：估计原始熵并执行健康测试（含自适应比例测试）、重启测试与健全性检查；jitterentropy 等实现提供截断值向量。"
+    }
+   ]
+  },
+  {
+   "name": "编码与协议",
+   "terms": [
+    {
+     "en": "DER",
+     "zh": "DER（可分辨编码规则）",
+     "note": "X.690 定义的可分辨编码规则，为 ASN.1 数据给出唯一编码；RFC 5480 拒绝非 DER、带显式参数或低阶点的公钥用例。"
+    },
+    {
+     "en": "octet",
+     "zh": "八位组（octet）",
+     "note": "八位组，即 8 位字节，是标准文本与向量文件里的长度单位；RFC 5869 要求 PRK 不少于 HashLen 个八位组。"
+    },
+    {
+     "en": "base64",
+     "zh": "base64（Base64 编码）",
+     "note": "RFC 4648 定义的编码族成员（还有 base16、base32），每 4 个字符编码 3 个字节；标准第 9、10 节自带官方测试串。"
+    },
+    {
+     "en": "base64url",
+     "zh": "base64url（URL 安全变体）",
+     "note": "base64 的 URL 安全变体，用 -、_ 代替 +、/；RFC 4648 正文没有它的取值，RFC 7515（JWS）等 JOSE 文档大量使用。"
+    },
+    {
+     "en": "JOSE",
+     "zh": "JOSE（JSON 签名加密框架）",
+     "note": "JSON 对象签名与加密框架，含 JWS、JWE、JWA 三个部件；RFC 8037 定义 X25519、X448 与 EdDSA 在其中的密钥表示。"
+    },
+    {
+     "en": "X.509",
+     "zh": "X.509（公钥证书标准）",
+     "note": "公钥证书标准。RFC 5480 定义其中的椭圆曲线密钥（命名曲线或显式参数），RFC 8410 定义 EdDSA、X25519、X448 的表示。"
+    },
+    {
+     "en": "certificate",
+     "zh": "证书（certificate）",
+     "note": "证书把公钥与身份绑定并经签发者签名；向量库对每张证书用签发者密钥验证、检查密钥用途，并与其私钥比对，还覆盖吊销列表。"
+    },
+    {
+     "en": "key usage",
+     "zh": "密钥用途（key usage）",
+     "note": "证书扩展声明的密钥用途（如签名、密钥协商）；pkilint 与 zlint 对密钥用途和密钥编码给出判定，结果一并入库作向量。"
+    },
+    {
+     "en": "canonical encoding",
+     "zh": "规范编码（canonical encoding）",
+     "note": "规范编码：同一个值只有一种合法编码。CCTV 的 Ed25519 向量收录非规范编码用例，ristretto255 与 decaf448 具规范编码。"
+    },
+    {
+     "en": "key wrap",
+     "zh": "密钥包装（key wrap）",
+     "note": "密钥包装：用 AES 加密来保护其他密钥（RFC 3394/5649）；KWP 是带填充版本，OpenSSL 曾给出 AIV 错误或填充错误的输出作反例。"
+    },
+    {
+     "en": "ACVP",
+     "zh": "ACVP（自动化密码验证协议）",
+     "note": "NIST 的自动化密码验证协议，ACVP-Server 以 internalProjection.json 形式发布向量；前身是 CAVP，两者覆盖库中大多数文档。"
+    }
+   ]
+  },
+  {
+   "name": "后量子密码",
+   "terms": [
+    {
+     "en": "post-quantum",
+     "zh": "后量子",
+     "note": "能抵抗量子计算机攻击的密码学。文档表把 ML-KEM、ML-DSA、SLH-DSA 一族列为 Post-quantum schemes（后量子方案）。"
+    },
+    {
+     "en": "ML-KEM",
+     "zh": "ML-KEM（格基密钥封装）",
+     "note": "FIPS 203 标准化的格基密钥封装机制，Kyber 的后继。仓库把它逐条转写成 Lean 定义，并证明其 NTT 是环同构。"
+    },
+    {
+     "en": "ML-DSA",
+     "zh": "ML-DSA（格基签名）",
+     "note": "FIPS 204 的基于格的数字签名，Dilithium 的后继。仓库证明它接受自己的签名；笔记 000001 在不改验证端的前提下做门限签名。"
+    },
+    {
+     "en": "SLH-DSA",
+     "zh": "SLH-DSA（无状态哈希签名）",
+     "note": "FIPS 205 的无状态哈希签名，SPHINCS+ 的后继，由 WOTS+ 与 FORS 构成，还支持先哈希再签名的 pre-hash 变体。"
+    },
+    {
+     "en": "KEM",
+     "zh": "密钥封装机制",
+     "note": "Key Encapsulation Mechanism：用收方公钥把对称密钥封装进密文，对方用私钥解出。SP 800-227 专门讲 KEM 的使用。"
+    },
+    {
+     "en": "decapsulate",
+     "zh": "解封装",
+     "note": "KEM 的接收方向操作：用私钥从密文恢复共享密钥。定理证明当解密误差足够小时，ML-KEM decapsulates correctly（正确解封装）。"
+    },
+    {
+     "en": "decryption error",
+     "zh": "解密误差",
+     "note": "ML-KEM 解密结果与加密明文之差。定理证明只要其每个系数的绝对值低于 832，解封装必然正确；SOUNDNESS 还据此构造见证。"
+    },
+    {
+     "en": "NTT",
+     "zh": "数论变换",
+     "note": "Number Theoretic Transform：多项式求值与系数两种表示间的可逆映射，ML-KEM/ML-DSA 快速乘法的核心；两侧 NTT 被证明是环同构。"
+    },
+    {
+     "en": "SampleNTT",
+     "zh": "SampleNTT（NTT 采样）",
+     "note": "FIPS 203 算法 7：把 34 字节送入 XOF，每次挤出 3 字节当两个 12 位候选，只保留小于 q 的系数，直到收满 256 个。"
+    },
+    {
+     "en": "rejection sampling",
+     "zh": "拒绝采样",
+     "note": "反复生成候选并拒掉不合格者，直到收齐为止。原文用 rejection sampler；定理只陈述采样器何时结束、返回什么。"
+    },
+    {
+     "en": "parameter set",
+     "zh": "参数集",
+     "note": "同一算法按安全强度给出的一组参数，如 ML-KEM-512/768/1024。仓库还验证了 FIPS205-tr1 里标准未列出的六个参数集。"
+    },
+    {
+     "en": "deterministic",
+     "zh": "确定性",
+     "note": "由输入完全决定、不引入随机数。向量库为 deterministic ML-DSA 提供已知答案；相对的 randomized 签名因缺随机数被排除。"
+    },
+    {
+     "en": "pre-hash",
+     "zh": "预哈希",
+     "note": "先对消息哈希再签名的变体（HashSLH-DSA 一类）。标准未印出的八个 pre-hash 函数的 OID，靠验证签名的方式逐一确认。"
+    },
+    {
+     "en": "WOTS+",
+     "zh": "WOTS+（一次一签名）",
+     "note": "Winternitz 一次性签名：由哈希链构成、一副密钥只能安全签一次的方案，是 SLH-DSA 的底层构件，与 SPHINCS+ 3.1 完全相同。"
+    },
+    {
+     "en": "stateful hash-based signature",
+     "zh": "有状态哈希签名",
+     "note": "必须记录已用过哪些叶子的哈希签名，如 XMSS、LMS/HSS（SP 800-208）。定理证明 HSS 密钥一生中每个签名都有效。"
+    },
+    {
+     "en": "threshold signature",
+     "zh": "门限签名",
+     "note": "多方各持密钥份额、凑满门限才能共同产出一个签名。笔记 000001（threshold-ml-dsa）在 ML-DSA 上实现了 35 个此类设计。"
+    }
+   ]
+  },
+  {
+   "name": "Rust 工程与验证",
+   "terms": [
+    {
+     "en": "sanitizer",
+     "zh": "消毒器",
+     "note": "编译时插入的运行时检查器，抓内存越界、未定义行为等错误。仓库的 check 工具带 sanitizer 运行器，跑测试时自动启用。"
+    },
+    {
+     "en": "fuzzing",
+     "zh": "模糊测试",
+     "note": "用大量随机或变异的输入反复调用程序，寻找崩溃与异常路径。tools/README 把 fuzzing 与 sanitizer、Miri 并列为运行器。"
+    },
+    {
+     "en": "Miri",
+     "zh": "Miri（Rust 解释器）",
+     "note": "逐条解释执行 Rust 程序的工具，能查出未定义行为；tools/README 说它是专找 Rust 未定义行为的解释器。"
+    },
+    {
+     "en": "undefined behaviour",
+     "zh": "未定义行为",
+     "note": "语言标准不规定含义的执行（越界、数据竞争等），编译器可任意处理。Rust 的安全承诺就是防住它，Miri 专门找它。"
+    },
+    {
+     "en": "Aeneas",
+     "zh": "Aeneas（Rust 转 Lean）",
+     "note": "把 Rust 代码自动翻译成 Lean 的工具链。SymCrypt 的 Lean 库依赖它；仓库脚本把该库移植到笔记的 Lean 版本再比较定义。"
+    },
+    {
+     "en": "twin",
+     "zh": "孪生函数（加速孪生）",
+     "note": "被证明与原定义相等、编译代码经 csimp 改为调用的快速版本。只加快求值不影响定理；最长的向量就跑在孪生函数上。"
+    },
+    {
+     "en": "second text",
+     "zh": "第二文本",
+     "note": "同一标准的另一份独立转写，在共同接受的输入上证明与第一份相等。能抓笔误和漏步，但两份可能共享同一个误读。"
+    },
+    {
+     "en": "trusted base",
+     "zh": "信任基础",
+     "note": "一旦出错就会使主张失效、而本库无法检查的东西：T1 文本、T2 大纲、T3 Lean、T4 编译代码、T5 运行器与转换器、T6 外部规格。"
+    },
+    {
+     "en": "proof checker",
+     "zh": "证明检查器",
+     "note": "独立检查证明的程序。条款表指名的定理除 Lean 内核外，还要通过 con-leche 与 nanoda 两个另写的证明检查器重新接受。"
+    },
+    {
+     "en": "axiom",
+     "zh": "公理",
+     "note": "无需证明的起始命题。仓库全部定理只用 Lean 的三个标准公理，禁用 sorry、native_decide 与自添公理，check.sh 会审计。"
+    },
+    {
+     "en": "type checker",
+     "zh": "类型检查器",
+     "note": "变异测试的第一道关卡：约 55.7% 的变异体因编译不过被类型系统拦下；但这主要检验类型信息，对测试质量说明有限。"
+    },
+    {
+     "en": "termination",
+     "zh": "终止性",
+     "note": "程序在所有输入上都会停下的性质。每个递归按 basis.txt 归类为文本指明的计数或已证明终止；本库明确不引入 fuel（步数上限）。"
+    },
+    {
+     "en": "planted fault",
+     "zh": "植入错误",
+     "note": "故意埋进定义或外部规格的小错误，用来检验审计、条款检查与向量运行器真的能抓住它们；抓不住就是测试本身的缺口。"
+    },
+    {
+     "en": "witness",
+     "zh": "见证",
+     "note": "证明主定理的假设确实可满足的具体对象，如误差界内的 ML-KEM-512 密钥对与密文、三素数的 RSA 密钥、各参数下的 HSS 密钥。"
+    },
+    {
+     "en": "Wycheproof",
+     "zh": "Wycheproof（边界向量集）",
+     "note": "Google 维护的密码学边界用例向量库。ML-DSA 的六个用例期望拒绝 s1、s2 超范围的密钥，标准未如此要求，故被排除。"
+    },
+    {
+     "en": "Mathlib",
+     "zh": "Mathlib（Lean 数学库）",
+     "note": "Lean 的数学库。AES 的字节、GCM 的分块被证明是 Mathlib 的有限域；依赖它的定理单独打包成 standards-theorems 引入。"
+    }
+   ]
+  }
+ ]
+}

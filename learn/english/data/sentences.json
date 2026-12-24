@@ -1,0 +1,334 @@
+{
+ "categories": [
+  {
+   "name": "仓库总述",
+   "sentences": [
+    {
+     "en": "This repo contains rough notes and working ideas related to cryptography research.",
+     "zh": "本仓库包含与密码学研究相关的粗略笔记和工作构想。",
+     "src": "README.md",
+     "point": "rough（粗略的）修饰 notes；working ideas 指「尚未成型的工作想法」"
+    },
+    {
+     "en": "Pull requests and issues will not be accepted.",
+     "zh": "不接受拉取请求（PR）和议题（Issue）。",
+     "src": "README.md",
+     "point": "will not be accepted 将来时被动语态"
+    },
+    {
+     "en": "Third-party material in a note, such as published test vectors, keeps its own license.",
+     "zh": "笔记中的第三方材料（如已发布的测试向量）保留其自身的许可证。",
+     "src": "README.md",
+     "point": "keeps 用一般现在时表「保留」；its own 指「它自己的」"
+    },
+    {
+     "en": "These notes are presented “as is”, without warranty of any kind.",
+     "zh": "这些笔记按「原样」提供，不附任何形式的保证。",
+     "src": "README.md",
+     "point": "as is 是软件许可的标准用语「按现状」；warranty 指担保条款"
+    }
+   ]
+  },
+  {
+   "name": "标准怎么读",
+   "sentences": [
+    {
+     "en": "A proof about cryptographic code is worth no more than the specification it is stated against.",
+     "zh": "关于密码代码的证明，不会强于它所针对的规格。",
+     "src": "README.md",
+     "point": "be worth no more than「不比……更强」的否定比较；it is stated against 中介词 against 表「以……为基准陈述」，省略关系代词"
+    },
+    {
+     "en": "It transcribes cryptographic standards into Lean definitions that keep the order, names and step numbers of the text, so that a reader can compare each file with its document.",
+     "zh": "它把密码学标准转写成 Lean 定义，保留原文的顺序、名称和步骤编号，使读者可以逐文件与标准文本对照。",
+     "src": "README.md",
+     "point": "transcribe A into B「把 A 转写成 B」；so that 引导目的状语从句；compare A with B「把 A 与 B 对照」"
+    },
+    {
+     "en": "The definitions run and depend on nothing but Lean.",
+     "zh": "这些定义可以运行，且只依赖 Lean。",
+     "src": "README.md",
+     "point": "depend on「依赖」；nothing but 是强调结构「除……外什么都没有，即只有」，相当于 only 的加强说法"
+    },
+    {
+     "en": "Each document has a *clause table*, in which every numbered clause gets a row saying where the Lean departs from the words.",
+     "zh": "每份文档都有一张*条款表*，为每个编号条款列出一行，说明 Lean 与原文文字的出入。",
+     "src": "README.md",
+     "point": "in which 引导非限定定语从句；get a row 表「获得/对应一行」；depart from「偏离、与……不一致」；saying 后接 where 从句"
+    },
+    {
+     "en": "That a definition means what its clause means cannot be proved.",
+     "zh": "一个定义是否符合其条款的含义，是无法证明的。",
+     "src": "README.md",
+     "point": "That 引导的主语从句直接作主语，谓语 cannot be proved 用被动；从句内又套 what 引导的宾语从句，层层嵌套"
+    },
+    {
+     "en": "It is neither fast nor constant-time, and it is offered to use or adapt, not as maintained software.",
+     "zh": "它既不快，也不是恒定时间的；它是供人使用或改编的资料，并非持续维护的软件。",
+     "src": "README.md",
+     "point": "neither A nor B「既不 A 也不 B」连接两个表语；not as... 修正前面的 as；maintained software「持续维护的软件」"
+    },
+    {
+     "en": "Since FIPS 202 works on strings of bits, the statement spells out how bytes become bits.",
+     "zh": "由于 FIPS 202 作用在比特串上，陈述中必须写明字节如何变成比特。",
+     "src": "README.md",
+     "point": "since 引导原因状语从句；work on「作用于」；spell out 是短语动词「写明、讲清楚」；how 引导宾语从句"
+    },
+    {
+     "en": "Each requirement that the text places on a caller is a hypothesis among the arguments; without it the function has no value.",
+     "zh": "原文对调用者提出的每项要求，都是参数中的一个假设；没有它，函数就没有值。",
+     "src": "README.md",
+     "point": "place a requirement on sb「对某人提出要求」；分号连接两个独立分句；without it 引出否定条件「没有它就……」"
+    },
+    {
+     "en": "Where a text is silent, ambiguous or at odds with itself, the row records the reading taken.",
+     "zh": "当文本沉默、有歧义或自相矛盾时，相应行记录所采取的解读。",
+     "src": "README.md",
+     "point": "where 引导情形状语从句「在……之处」；at odds with「与……不一致、相矛盾」；the reading taken 过去分词后置定语"
+    },
+    {
+     "en": "Being a claim about reading, it is tested and argued rather than proved.",
+     "zh": "这是对「解读」的主张，因此靠检验和论证，而非证明。",
+     "src": "SOUNDNESS.md",
+     "point": "Being... 现在分词短语作原因状语；rather than 连接两个过去分词，表「而非」；test/argue/prove 是本文的证据分级用语"
+    },
+    {
+     "en": "A *twin* is a faster function called by compiled code in place of a definition; a *second text* is another transcription of a document; a *mutant* is a definition altered in a single place.",
+     "zh": "*孪生函数*（twin）是编译代码为替代定义而调用的更快函数；*第二文本*（second text）是同一文档的另一种转写；*变异体*（mutant）是只改动一处的定义。",
+     "src": "SOUNDNESS.md",
+     "point": "分号并列的三个定义句式 A is ...；B is ...；called/altered 过去分词作后置定语；in place of「替代」"
+    },
+    {
+     "en": "On the inputs that a theorem names, mostly whole bytes and common parameters, a misreading survives only if both sides made it.",
+     "zh": "在定理指明的输入上（多为整字节和常用参数），误解只有在双方同时犯错时才能幸存",
+     "src": "SOUNDNESS.md",
+     "point": "only if 引导限定条件「只有在……时」；both sides made it 中 make it 指「犯下这个错」；句首介词短语与插入语铺垫范围"
+    },
+    {
+     "en": "A misread constant, sign or step tends to falsify an inverse, a group law or a printed table.",
+     "zh": "读错的常数、符号或步骤通常会推翻某个逆元、群律或印刷表格",
+     "src": "SOUNDNESS.md",
+     "point": "misread 用构词 mis- 表「读错」；tend to do「往往会」；falsify「证伪、推翻」；两组 A, B or C 三项并列"
+    },
+    {
+     "en": "The first tables give each document's evidence, the next the text that was read and what no outside source reaches, and the last the boundary of the library.",
+     "zh": "前几张表给出每份文档的证据，接着给出所读文本以及外部来源触及不到的部分，最后给出本库的边界。",
+     "src": "DOCUMENTS.md",
+     "point": "并列结构中省略动词：the next (gives)、the last (gives)；what 引导宾语从句；reach 表「触及、够到」"
+    },
+    {
+     "en": "Verified errata that touch a computation are applied.",
+     "zh": "已核实且影响计算的勘误会被采用。",
+     "src": "DOCUMENTS.md",
+     "point": "verified 过去分词作定语「已核实的」；touch 此处指「涉及、影响」而非「触摸」；are applied 被动语态「被采用」"
+    }
+   ]
+  },
+  {
+   "name": "向量来源说明",
+   "sentences": [
+    {
+     "en": "The cases of gigabytes are not run.",
+     "zh": "GB 级的用例不运行。",
+     "src": "vectors/Fips202/README.md",
+     "point": "are not run 被动语态；gigabyte = GB，千兆字节"
+    },
+    {
+     "en": "These files put the bits of a last, partial byte at its top, and the converter moves them to where B.1 has them.",
+     "zh": "这些文件把最后一个不完整字节的比特放在其高位，转换器把它们移到 B.1 规定的位置。",
+     "src": "vectors/Fips202/README.md",
+     "point": "partial byte 不完整字节；at its top 指字节的高位端"
+    },
+    {
+     "en": "No outside source here gives KECCAK-p with more than 12 + 2l rounds, where round indices are negative, or a sponge of width below 200.",
+     "zh": "这里没有任何外部来源给出轮数超过 12 + 2ℓ（轮下标为负）的 KECCAK-p，或宽度低于 200 的海绵。",
+     "src": "vectors/Fips202/README.md",
+     "point": "where 引导的从句补充说明；width below 200 指状态宽度小于 200 比特"
+    },
+    {
+     "en": "For these `widths/` supplies the round constants and the sponge itself.",
+     "zh": "针对这些情形，`widths/` 目录提供轮常数和海绵本身。",
+     "src": "vectors/Fips202/README.md",
+     "point": "supplies 及物动词「提供」；For these 是「对于这些（情形）」的省略说法"
+    },
+    {
+     "en": "NIST's CAVP vectors for byte-oriented SHA-3 and SHAKE, as redistributed by the Python package cryptography_vectors 50.0.2.",
+     "zh": "NIST 面向字节处理的 SHA-3 与 SHAKE 的 CAVP 向量，由 Python 包 cryptography_vectors 50.0.2 转发分发。",
+     "src": "vectors/Fips202/README.md",
+     "point": "byte-oriented「面向字节的」是 -oriented 构词；as redistributed by「经……再分发」"
+    },
+    {
+     "en": "The limits on lengths, the blocks, the padding and the sources of nonces, written from the text.",
+     "zh": "关于长度、分组、填充以及随机数（nonce）来源的限制，按文本写出。",
+     "src": "vectors/Rfc8439/README.md",
+     "point": "written from the text 过去分词作后置定语「按原文写出的」"
+    }
+   ]
+  },
+  {
+   "name": "第二文本与证据",
+   "sentences": [
+    {
+     "en": "The server takes the strength 128 for moduli of 4096 bits.",
+     "zh": "对 4096 位的模数，服务器取安全强度 128。",
+     "src": "second/vectors/Fips186Second/README.md",
+     "point": "modulus（复数 moduli）模数；strength 指安全强度（比特数）"
+    },
+    {
+     "en": "No published vector reaches a limit on the number of candidates, a wrap of the seed or a second attempt at `q`.",
+     "zh": "已发布的向量没有触及候选数上限、种子回绕或对 `q` 的二次尝试。",
+     "src": "second/vectors/Fips186Second/README.md",
+     "point": "reach a limit「触及上限」；wrap 此处指计数回绕（wraparound）"
+    },
+    {
+     "en": "The random vectors do, on small parameters.",
+     "zh": "随机向量（触及这些情形）——在小参数上。",
+     "src": "second/vectors/Fips186Second/README.md",
+     "point": "do 是替代动词，承接上句「reach these limits」；on small parameters 指在小参数下"
+    },
+    {
+     "en": "Each folder has a `selftest.sh` that plants faults and fails unless the tools refuse them.",
+     "zh": "每个目录都有一个 `selftest.sh`，它会埋入故障，除非工具能拒绝它们，否则测试失败。",
+     "src": "tools/README.md",
+     "point": "plants faults「埋入故障」；unless 引导条件从句「除非」"
+    },
+    {
+     "en": "The Lean checks show what a theorem depends on but not whether its statement is the right one.",
+     "zh": "Lean 检查能显示一个定理依赖什么，但不能显示它的陈述本身是否正确。",
+     "src": "tools/README.md",
+     "point": "what/whether 两个名词性从句作宾语；对比结构 but not"
+    },
+    {
+     "en": "Mutation testing: do a note's tests notice small changes to its Rust, C, C++, assembly and Python?",
+     "zh": "变异测试：一篇笔记的测试能否察觉对其 Rust、C、C++、汇编和 Python 代码的小改动？",
+     "src": "tools/README.md",
+     "point": "notice「察觉」；small changes to ... 对……的小改动（to 表对象）"
+    },
+    {
+     "en": "Whoever has run one note's checks can run and read them all.",
+     "zh": "凡是跑过一篇笔记检查的人，都能跑并读懂所有笔记的检查。",
+     "src": "tools/README.md",
+     "point": "whoever 引导主语从句「凡是……的人」；them all 指全部检查"
+    }
+   ]
+  },
+  {
+   "name": "工具与检查",
+   "sentences": [
+    {
+     "en": "These are the checks that the notes share.",
+     "zh": "这些是各篇笔记共用的检查。",
+     "src": "tools/README.md",
+     "point": "that the notes share 限定性定语从句「笔记所共用的」；share 此处为及物动词「共用」"
+    },
+    {
+     "en": "A note's `check.sh` calls them and keeps only what is specific to that note: the lists of its claims, files and exceptions, and the short descriptions of its code that the leak tests read.",
+     "zh": "一篇笔记的 `check.sh` 调用它们，并只保留该笔记特有的内容：其主张、文件与例外情况的清单，以及泄漏测试要读的对其代码的简短描述。",
+     "src": "tools/README.md",
+     "point": "what is specific to... 名词性从句作宾语；be specific to「为……所特有」；冒号引出同位列举，两个 and 连接三层并列"
+    },
+    {
+     "en": "The common part of every `check.sh`, stored results tied to the files they were made from, and runners for sanitizers, fuzzing and Miri, the interpreter that finds undefined behaviour in Rust.",
+     "zh": "每个 `check.sh` 的公共部分、与生成时所依据文件绑定的存档结果，以及针对消毒器、模糊测试和 Miri 的运行器——Miri 是能在 Rust 中发现未定义行为的解释器。",
+     "src": "tools/README.md",
+     "point": "无谓语的名词短语列举（表格行文体）；tied to 过去分词短语「与……绑定」；同位语 the interpreter that... 补释 Miri"
+    },
+    {
+     "en": "Which axioms and definitions do a note's theorems rest on, have their statements changed, do two other proof checkers (con-leche and nanoda) accept them, and would a wrong definition be noticed?",
+     "zh": "一篇笔记的定理依赖哪些公理和定义、其陈述是否被改动过、另外两个证明检查器（con-leche 和 nanoda）是否接受它们、错误的定义会不会被察觉？",
+     "src": "tools/README.md",
+     "point": "四个并列疑问共一句：rest on「依赖」；助动词 do/would 前置构成疑问；would...be noticed 表推测的将来被动"
+    },
+    {
+     "en": "Constant time: does compiled code leak secrets through its running time, its branches and addresses, or what a call leaves behind?",
+     "zh": "恒定时间：编译后的代码会不会通过运行时间、分支与地址，或一次调用留下的痕迹泄漏秘密？",
+     "src": "tools/README.md",
+     "point": "leak A through B「经由 B 泄漏 A」；what a call leaves behind 是名词性从句，leave behind「留下」"
+    },
+    {
+     "en": "The tools are themselves tested.",
+     "zh": "这些工具本身也经过测试。",
+     "src": "tools/README.md",
+     "point": "themselves 作强调用法「本身」，插在 are 与 tested 之间；are tested 被动语态；短句的强调位置"
+    },
+    {
+     "en": "The tools need Linux, Git, Bash 4.4 and Python 3.11, plus what each folder's README lists.",
+     "zh": "这些工具需要 Linux、Git、Bash 4.4 和 Python 3.11，外加各目录 README 所列的条件。",
+     "src": "tools/README.md",
+     "point": "plus 介词「外加、再加上」；what each folder's README lists 名词性从句作 plus 的宾语"
+    }
+   ]
+  },
+  {
+   "name": "向量来源句式",
+   "sentences": [
+    {
+     "en": "The vectors of RFC 6070 and encrypted private keys, from the Python package cryptography_vectors 50.0.2",
+     "zh": "RFC 6070 的向量和加密的私钥，取自 Python 包 cryptography_vectors 50.0.2",
+     "src": "vectors/Rfc8018/README.md",
+     "point": "表格「来源」列的无谓语名词短语；句末 from... 短语后置，说明「取自哪个包」"
+    },
+    {
+     "en": "The document has no vectors of its own.",
+     "zh": "该文档本身没有向量。",
+     "src": "vectors/Rfc8018/README.md",
+     "point": "of its own 是惯用搭配「自己的、本身的」；has no... 直接用 no 否定，比 does not have any 更简洁"
+    },
+    {
+     "en": "MD2, MD5, DES, Triple DES and RC2 enter as tables of their values, from PyCryptodome.",
+     "zh": "MD2、MD5、DES、Triple DES 和 RC2 以其值的表格形式进入，取自 PyCryptodome。",
+     "src": "vectors/Rfc8018/README.md",
+     "point": "enter as「以……形式进入（收录）」，主语是被收录对象却用主动语态；五个算法名并列作主语"
+    },
+    {
+     "en": "No outside source here has RC5-CBC-Pad.",
+     "zh": "这里没有任何外部来源有 RC5-CBC-Pad。",
+     "src": "vectors/Rfc8018/README.md",
+     "point": "no + 名词构成完全否定「没有任何……」；here 作后置定语修饰 source"
+    },
+    {
+     "en": "The files for earlier revisions use curves, parameter sizes and a test message that Revision 3 does not have.",
+     "zh": "较早版本的文件使用第 3 版没有的曲线、参数大小和一个测试消息。",
+     "src": "vectors/Sp80056a/README.md",
+     "point": "that Revision 3 does not have 限定性定语从句，先行词覆盖三个并列宾语；for earlier revisions 表「对应较早版本的」"
+    },
+    {
+     "en": "They run on the same schemes, with full validation where partial validation is not allowed.",
+     "zh": "它们在同一批方案上运行，在不容许部分验证之处做完整验证。",
+     "src": "vectors/Sp80056a/README.md",
+     "point": "run on「在……上运行」；with + 名词作附带状语；where 引导地点从句「在……之处」；is not allowed 被动语态"
+    },
+    {
+     "en": "The format `acvp-mlkem-parts` derives cases for K-PKE, a failing generator and the key pair check from ACVP's keys.",
+     "zh": "格式 `acvp-mlkem-parts` 从 ACVP 的密钥导出 K-PKE、一个失败的生成器和密钥对检查的用例。",
+     "src": "vectors/Fips203/README.md",
+     "point": "derive A from B「从 B 派生/导出 A」；derive 拆开看 for... 与 from... 两个后置修饰；failing 现在分词作定语「会失败的」"
+    },
+    {
+     "en": "CCTV's files follow the draft of the standard, which derives ρ and σ from d alone.",
+     "zh": "CCTV 的文件遵循标准的草案，即仅从 d 导出 ρ 和 σ。",
+     "src": "vectors/Fips203/README.md",
+     "point": "which 引导非限定性定语从句，先行词是 draft；alone 后置修饰 d，表「仅 d 本身」"
+    },
+    {
+     "en": "They are used from ρ and σ on, where the two texts agree.",
+     "zh": "在两个文本一致的范围内，从 ρ 和 σ 起使用它们。",
+     "src": "vectors/Fips203/README.md",
+     "point": "from... on「从……起（往后）」；are used 被动语态；where 引导限定范围的从句「在……（一致）的范围内」"
+    },
+    {
+     "en": "For point selection, further cases of key recovery and self-signing, and for the options of ECIES, `tools/random/Sec1.py` composes outside primitives as the text says.",
+     "zh": "对于点的选取、更多的密钥恢复与自签名用例，以及 ECIES 的各选项，`tools/random/Sec1.py` 按文本所述组合外部原语。",
+     "src": "vectors/Sec1/README.md",
+     "point": "for... and for... 两组目的状语置句首；compose「组合」；as the text says 方式状语从句「按文本所述」"
+    },
+    {
+     "en": "ECIES and MQV, computed by `outside/Schemes.java` with Bouncy Castle 1.87",
+     "zh": "ECIES 和 MQV，由 `outside/Schemes.java` 用 Bouncy Castle 1.87 计算",
+     "src": "vectors/Sec1/README.md",
+     "point": "computed by... with... 过去分词短语作后置定语「由……计算」；表格行无谓语文体的典型样式"
+    }
+   ]
+  }
+ ]
+}
