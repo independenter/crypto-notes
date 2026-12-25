@@ -195,11 +195,17 @@ EFF24FDC 6FE46B75 893450AD 7B938F4C 536E4246 86B3E94F D206965E 681EDF34""".split
     check("T 表快速路径 == encrypt_words（2 向量 + 50 随机）", fast_bad, 0)
 
     # 附录 A.2：固定密钥反复加密 1 000 000 次（T 表快速路径，轮密钥只展开一次）。
+    import sys
+    print("[....] 附录 A.2 一百万次迭代（T 表快速路径）")
     kws = words_of(key)
     rk0 = key_expansion(kws)
     x = pt
-    for _ in range(1_000_000):
+    for i in range(1_000_000):
         x = bytes_of(encrypt_words_fast(kws, words_of(x), rk0))
+        if (i + 1) % 100_000 == 0:
+            sys.stdout.write("\r       进度: %d/100 万 (%d%%)" % ((i + 1) // 100_000, (i + 1) // 10_000))
+            sys.stdout.flush()
+    sys.stdout.write("\r" + " " * 40 + "\r")
     check("附录 A.2 一百万次迭代", x, bytes.fromhex("595298C7C6FD271F0402F804C33D3F66"))
 
     # 独立来源：送检材料附录 2 的 SM4-ECB 自检向量（KatVectors.java）。
