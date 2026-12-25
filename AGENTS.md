@@ -36,6 +36,7 @@ crypto-notes/
 │   │                           # 先用 Python 参考实现验证 KAT 再落 Lean；子工作区可互相 require（如 SM2 require SM3）
 │   │                           # 四件套：DOC.lean + DOC/Lemmas.lean + DOC/Fast.lean（@[csimp]）+ DOC/Kernel.lean；
 │   │                           # 256 位点乘等 decide +kernel 归约超内存时可用 native_decide，但须在 Kernel 与日志中诚实记录
+│   │                           # 每区配 check.sh：./check.sh = python -I ref/*_ref.py + lake build（lake 在 WSL 登录 shell 的 ~/.local/bin）
 ├── english/                    # 英语学习程序（Streamlit）：术语 + 双语句子词库
 │   ├── app.py                  # 入口：python -m streamlit run app.py
 │   ├── .streamlit/config.toml  # 主题（墨绿主色 + 深色侧边栏）
