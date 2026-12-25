@@ -9,10 +9,13 @@ level=${1:-quick}
 fail() { echo "[FAIL] $*"; exit 1; }
 pass() { echo "[PASS] $*"; }
 
+PYBIN=$(command -v python3 || command -v python)
 if [[ $level == ref || $level == quick ]]; then
-    python -I ref/sm2_ref.py && pass "python ref/selftest" || fail "python ref/selftest"
+    "$PYBIN" -I ref/sm2_ref.py && pass "python ref/selftest" || fail "python ref/selftest"
 fi
 if [[ $level == lean || $level == quick ]]; then
-    lake build && pass "lake build" || fail "lake build"
+    LAKE=$(command -v lake || echo "$HOME/.local/bin/lake")
+    [[ -x $LAKE ]] || LAKE=/tmp/lean-dl/toolchain/bin/lake
+    "$LAKE" build && pass "lake build" || fail "lake build"
 fi
 echo "check $level: OK"
