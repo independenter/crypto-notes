@@ -1,0 +1,20 @@
+clause	kind	leanNames	departure
+0044.5 §1	defined	Gmt0044.T/TR/Q/B/N/KEMB、Gmt0044.Kernel.PParams	系统参数（q(t)、N(t)、tr=6t²+1、b=5、k=12）；数值取第5部分 PDF 文本层（md 转录 OCR 密集不作依据）。印刷的 ks/ke/r 十六进制串残缺（缺前导 00 等），整数值经 [ks]P2=Ppub-s、[ke]P1=Ppub-e、r=l+h 独立恢复，见 ref/anchors.json _meta.recovered
+0044.5 §2	defined	Gmt0044.P1/P2、Gmt0044.B2	生成元 P1（G1）与 P2（G2）；Fq2 分量序 = (高维 u 系数, 常数)（序列化高维在前）——锁定依据：P2 在该序下精确满足 y²−x³=5u，其它分量序组合均不成立（ref/NOTES.md §二）
+0044.1 §3.2	defined	Gmt0044.f2*/f4*/f12*、Gmt0044.Fq2/Fq4/Fq12	域塔 Fq2=Fq[u]/(u²+2)、Fq4=Fq2[v]/(v²−u)、Fq12=Fq[w]/(w¹²+2)（u=w⁶、v=w³，扁平表示）；模逆 0044.1 附录 C.1.2（x^(q−2) 费马 + xgcd）。塔自检定理 w·w¹¹=−2（Kernel.Curve.w12_eq_neg2）
+0044.1 §3.2（序列化）	omitted	（不转写）	12 分量「高维在前」序列化序 [11,5,8,2,10,4,7,1,9,3,6,0] 已在 ref/sm9_ref.py 验证（印刷 t/w/u 满足 μ_N），但 Lean 锚点不经过序列化，留 v2
+0044.1 §4.3	defined	Gmt0044.g1Add/g1Dbl/g1Mul、Gmt0044.g2Add/g2Dbl/g2Mul	E(Fq) 与 E'(Fq2) 点加/倍点/标量乘（仿射弦-切线，无穷远 none，附录 A.2 平方-乘）
+0044.1 §4.5	defined	Gmt0044.B2	扭曲线 E': y²=x³+5u，β=u=√−2；P2∈E' 由 Kernel.Curve.p2_on_curve 内核验证
+0044.1 附录 B（配对 e()）	omitted	（不转写）	**诚实声明**：第5部分示例印刷的 g/w/t/u 未复现——Python 参考实现穷举 Tate/ate/R-ate×全部合法扭曲线嵌入分支×分母省略/完整均未命中；理论上 B.6.2 省略 Miller 分母仅在 untwist 常数 ∈ Fq2 时合法，而 SM9 塔中 u 在 Fq2 既非平方亦非立方，该伪代码不完备。完整排查记录 ref/NOTES.md §三.1；带分母的完整 Miller 实现双线性通过但值不等
+0044.1 附录 C.1.2	defined	Gmt0044.fqInv/f2Inv/f4Inv/f12Inv	域塔模逆（费马 + xgcd）；C.1.1 Frobenius 未转写（配对 omitted 后无锚点需要）
+0044.1 附录 A.2	defined	Gmt0044.g1MulAux/g2MulAux	标量乘平方-乘算法（与 §4.3 合并转写）
+0044.2 §5.3	defined	Gmt0044.H1、Gmt0044.Kernel.{Hash,DSA,PPub}	签名主密钥链（ke 方向同构 0044.4 §5.3）：h1=H1(IDA∥hid)、t1=H1+ks、t2=ks·t1⁻¹、dsA=[t2]P1、Ppub-s=[ks]P2 —— 全部有附录 A 锚点定理
+0044.2 §5.4.2.2/3	defined	Gmt0044.hashToNat/H1/H2	密码杂凑辅助函数：前缀 0x01/0x02、ct 4 字节大端自 1 起、hlen=320 比特（两次 Gmt0004.sm3 拼接左截）、(Ha mod (n−1))+1；hlen 公式在 md 两处排版不一（⌈hlen/v⌉ vs hlen/v），按 ceil 语义实现（0044.2/0044.4 §5.4.2 departure）
+0044.2 §6.1（签名生成 A1–A7）	omitted	（不转写）	A1/A3 需要 r（随机数，标准要求国家密码管理部门批准的随机数发生器）；附录 A 只印 r 的残串（62 hex 缺前导 0，已由 r=l+h 恢复整数值）但 g=e(P1,Ppub-s) 依赖未复现的配对，签名生成方向整体 omitted
+0044.2 §7.1（验签 B1–B9）	partial	Gmt0044.g2Mul/g2Add、Gmt0044.Kernel.PC	B5（h1=H1）、B6（P=[h1]P2+Ppub-s）已内核验证；B1/B2（h 范围与 [N]S=O 检验）为轻量 Bool 逻辑不涉锚点；B3/B4/B7/B8/B9（g=e(P1,Ppub-s)、t=g^h、u=e(S,P)、w′=u·t、H2 检验）依赖配对，omitted（H2 转写本身在 Gmt0044.H2，KAT 无独立锚点，h2==h 记录于 ref/NOTES.md）
+0044.3 §5.4.3（KDF）	omitted	（不转写）	KDF/MAC（0044.4 §5.4.5）已在 Python 参考实现全量验证（附录 D K/C3 吻合），但本轮 Lean MVP 锚点不覆盖加解密 KDF 链，留 v2
+0044.4 §5.3	defined	Gmt0044.Kernel.{Hash,QB,DeB}	加密主密钥链：h1=H1(IDB∥hid)、t1=H1+ke、t2=ke·t1⁻¹、deB=[t2]P2、Ppub-e=[ke]P1、QB=[h1]P1+Ppub-e —— 附录 D 锚点定理
+0044.4 §7.1（加密 A1–A8）/ §7.2（解密 B1–B5）	omitted	（不转写）	A4/A5（g=e(Ppub-e,P2)、w=g^r）与 B2（w′=e(C1,deB)）依赖未复现的配对；附录 D 的 r 印刷串残缺 60 hex 不可恢复，KDF/C2/C3 链留 v2
+0044.5 附录 A（签名示例）	proved	Gmt0044.Kernel.{h1Sig,t1Sig,t2Sig,dsA,ppubS,p}_matches	七锚点全链命中：H1(SM3 双块) → t1 → t2（回验乘法）→ [t2]P1=dsA、[ks]P2=Ppub-s、[h1]P2+Ppub-s=P。点乘 256 位×G1/G2 用 native_decide（无 sorry），每条独占一个 Lean 进程
+0044.5 附录 D（加密示例）	proved	Gmt0044.Kernel.{h1Enc,t1Enc,t2Enc,deB,qb}_matches	五锚点命中：H1 → t1 → t2 → [t2]P2=deB、[h1]P1+Ppub-e=QB
+0044.5 §1（参数自洽）	proved	Gmt0044.Kernel.{q_of_t,n_of_t,tr_and_n,n_divides_phi12,p1_on_curve,p2_on_curve}	q(t)/N(t)/tr/N=q+1−tr/N | Φ₁₂(q) 与 P1、P2 落曲线，decide + kernel
