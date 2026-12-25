@@ -5,6 +5,8 @@
 运行：python -I sm4_ref.py
 """
 
+import random
+
 M = 0xFFFFFFFF
 
 # 6.2(1) S 盒：按原文 16×16 排印（行 = 高 4 位，列 = 低 4 位）。
@@ -91,6 +93,27 @@ def key_expansion(mk, sbox=SBOX):
     return rk
 
 
+# 附录 A.2 的百万次迭代在纯 Python 下约 4 分钟，加 T 表快速路径（T0..T3 把 S 盒与 L 合成查表）。
+# 快速路径先用 3 条向量与 encrypt_words 逐位比对（见 selftest），一致后才用于跑百万次。
+def build_ttables():
+    return [[L(rotl(x, 8 * (3 - i))) for x in SBOX] for i in range(4)]
+
+
+_TT = build_ttables()
+
+
+def encrypt_words_fast(key_words, pt_words, rk=None):
+    if rk is None:
+        rk = key_expansion(key_words)
+    x0, x1, x2, x3 = pt_words
+    t0, t1, t2, t3 = _TT
+    for rk_i in rk:
+        a = (x1 ^ x2 ^ x3 ^ rk_i) & 0xFFFFFFFF
+        ta = (t0[(a >> 24) & 0xFF] ^ t1[(a >> 16) & 0xFF] ^ t2[(a >> 8) & 0xFF] ^ t3[a & 0xFF]) & 0xFFFFFFFF
+        x0, x1, x2, x3 = x1, x2, x3, (x0 ^ ta) & 0xFFFFFFFF
+    return (x3, x2, x1, x0)
+
+
 # 7.1 加密算法：32 次迭代 + 反序变换 R。返回 (密文 4 字, 全部中间状态 X_0..X_35)。
 def encrypt_words(mk, pt, sbox=SBOX):
     rk = key_expansion(mk, sbox)
@@ -160,10 +183,23 @@ EFF24FDC 6FE46B75 893450AD 7B938F4C 536E4246 86B3E94F D206965E 681EDF34""".split
     check("附录 A.1 密文", bytes_of(ct), bytes.fromhex("681EDF34D206965E86B3E94F536E4246"))
     check("7.2 解密回代", decrypt(key, encrypt(key, pt)), pt)
 
-    # 附录 A.2：固定密钥反复加密 1 000 000 次。
+    # 快速路径与参考实现逐位一致（2 条向量 + 50 组随机），一致后才用于跑百万次。
+    random.seed(4)
+    fast_bad = 0
+    for k_, m_ in [(key, pt),
+                   (bytes.fromhex("95F28D1231BB9EE5F01DDF2E3148CF41"),
+                    bytes.fromhex("86D8B22769B1E2A02A2E66642C7CC5AE"))] + \
+                  [(random.randbytes(16), random.randbytes(16)) for _ in range(50)]:
+        if bytes_of(encrypt_words_fast(words_of(k_), words_of(m_))) != encrypt(k_, m_):
+            fast_bad += 1
+    check("T 表快速路径 == encrypt_words（2 向量 + 50 随机）", fast_bad, 0)
+
+    # 附录 A.2：固定密钥反复加密 1 000 000 次（T 表快速路径，轮密钥只展开一次）。
+    kws = words_of(key)
+    rk0 = key_expansion(kws)
     x = pt
     for _ in range(1_000_000):
-        x = encrypt(key, x)
+        x = bytes_of(encrypt_words_fast(kws, words_of(x), rk0))
     check("附录 A.2 一百万次迭代", x, bytes.fromhex("595298C7C6FD271F0402F804C33D3F66"))
 
     # 独立来源：送检材料附录 2 的 SM4-ECB 自检向量（KatVectors.java）。
